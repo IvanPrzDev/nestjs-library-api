@@ -1,0 +1,28 @@
+import {
+  CallHandler,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { UserResponseDto } from 'src/users/dto/output/userResponse.dto';
+
+@Injectable()
+export class AccessControlInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    const request = context.switchToHttp().getRequest();
+    const currentUser: UserResponseDto = request.user;
+    const userIdParam = request.params.id;
+
+    if (
+      currentUser.role === 'USER' &&
+      userIdParam &&
+      currentUser._id !== userIdParam
+    ) {
+      throw new ForbiddenException('Access denied');
+    }
+
+    return next.handle();
+  }
+}
