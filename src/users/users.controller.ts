@@ -7,7 +7,6 @@ import {
   Delete,
   Patch,
   UseGuards,
-  UseFilters,
   UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
@@ -16,54 +15,60 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from './entities/user.entity';
 import { AccessInterceptor } from '../common/interceptors/access-control.interceptor';
-import { DbExceptionFilter } from '../common/filters/db.exception.filter';
+import { plainToInstance } from 'class-transformer';
 
 import { CreateUserDto } from './dto/input/create-user.dto';
 import { UserResponseDto } from './dto/output/userResponse.dto';
 import { UpdateUserDto } from './dto/input/update-user.dto';
 
 @Controller('users')
-@UseFilters(DbExceptionFilter)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    return this.usersService.createUser(createUserDto);
+  async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
+    const user = await this.usersService.createUser(createUserDto);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  findAll(): Promise<UserResponseDto[]> {
-    return this.usersService.findAllUsers();
+  async findAll(): Promise<UserResponseDto[]> {
+    const users = await this.usersService.findAllUsers();
+    return users.map((user) =>
+      plainToInstance(UserResponseDto, user.toObject()),
+    );
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
-  findOne(@Param('id') id: string): Promise<UserResponseDto> {
-    return this.usersService.findOneUser(id);
+  async findOne(@Param('id') id: string): Promise<UserResponseDto> {
+    const user = await this.usersService.findOneUser(id);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    return this.usersService.updateUser(id, updateUserDto);
+    const user = await this.usersService.updateUser(id, updateUserDto);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  remove(@Param('id') id: string): Promise<UserResponseDto> {
-    return this.usersService.removeUser(id);
+  async remove(@Param('id') id: string): Promise<UserResponseDto> {
+    const user = await this.usersService.removeUser(id);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 }
