@@ -13,7 +13,7 @@ import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from './entities/user.entity';
+import { User, UserRole } from './entities/user.entity';
 import { AccessInterceptor } from '../common/interceptors/access-control.interceptor';
 import { plainToInstance } from 'class-transformer';
 
@@ -29,7 +29,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    const user = await this.usersService.createUser(createUserDto);
+    const user: User = await this.usersService.createUser(createUserDto);
     return plainToInstance(UserResponseDto, user.toObject());
   }
 
@@ -37,7 +37,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async findAll(): Promise<UserResponseDto[]> {
-    const users = await this.usersService.findAllUsers();
+    const users: User[] = await this.usersService.findAllUsers();
     return users.map((user) =>
       plainToInstance(UserResponseDto, user.toObject()),
     );
@@ -48,7 +48,7 @@ export class UsersController {
   @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
   async findOne(@Param('id') id: string): Promise<UserResponseDto> {
-    const user = await this.usersService.findOneUser(id);
+    const user: User = await this.usersService.findOneUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
   }
 
@@ -60,7 +60,7 @@ export class UsersController {
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    const user = await this.usersService.updateUser(id, updateUserDto);
+    const user: User = await this.usersService.updateUser(id, updateUserDto);
     return plainToInstance(UserResponseDto, user.toObject());
   }
 
@@ -68,7 +68,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   async remove(@Param('id') id: string): Promise<UserResponseDto> {
-    const user = await this.usersService.removeUser(id);
+    const user: User = await this.usersService.removeUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
   }
 }

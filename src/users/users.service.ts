@@ -15,9 +15,12 @@ export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+    const hashedPassword: string = await bcrypt.hash(
+      createUserDto.password,
+      10,
+    );
 
-    const userToCreate = {
+    const userToCreate: CreateUserDto & { password: string } = {
       ...createUserDto,
       password: hashedPassword,
     };
