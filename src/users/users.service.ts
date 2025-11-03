@@ -1,8 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  InternalServerErrorException,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -16,23 +14,18 @@ import { UpdateUserDto } from './dto/input/update-user.dto';
 
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger('UsersService');
   constructor(private readonly usersRepository: UsersRepository) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    try {
-      const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
-      const userToCreate = {
-        ...createUserDto,
-        password: hashedPassword,
-      };
+    const userToCreate = {
+      ...createUserDto,
+      password: hashedPassword,
+    };
 
-      const user: User = await this.usersRepository.createUser(userToCreate);
-      return plainToInstance(UserResponseDto, user.toObject());
-    } catch (error) {
-      this.handleDBExceptions(error);
-    }
+    const user: User = await this.usersRepository.createUser(userToCreate);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   async findAllUsers(): Promise<UserResponseDto[]> {
@@ -58,13 +51,9 @@ export class UsersService {
     id: string,
     updateData: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    try {
-      const user: User = await this.usersRepository.updateUser(id, updateData);
-      if (!user) throw new NotFoundException(`User with ID ${id} not found`);
-      return plainToInstance(UserResponseDto, user.toObject());
-    } catch (error) {
-      this.handleDBExceptions(error);
-    }
+    const user: User = await this.usersRepository.updateUser(id, updateData);
+    if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   async removeUser(id: string): Promise<UserResponseDto> {
@@ -77,17 +66,5 @@ export class UsersService {
 
   async delete(id: string): Promise<void> {
     await this.usersRepository.deleteUser(id);
-  }
-
-  private handleDBExceptions(error: any) {
-    if (error.code === '11000')
-      throw new BadRequestException(
-        `Email already exists in db ${JSON.stringify(error.keyValue)}`,
-      );
-
-    this.logger.error(error);
-    throw new InternalServerErrorException(
-      'Unexpected error - check server logs',
-    );
   }
 }

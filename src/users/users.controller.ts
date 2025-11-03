@@ -7,20 +7,23 @@ import {
   Delete,
   Patch,
   UseGuards,
-  ForbiddenException,
+  UseFilters,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { GetUser } from '../auth/decorators/get-user.decorator';
 import { UserRole } from './entities/user.entity';
+import { AccessInterceptor } from '../common/interceptors/access-control.interceptor';
+import { DbExceptionFilter } from '../common/filters/db.exception.filter';
 
 import { CreateUserDto } from './dto/input/create-user.dto';
 import { UserResponseDto } from './dto/output/userResponse.dto';
 import { UpdateUserDto } from './dto/input/update-user.dto';
 
 @Controller('users')
+@UseFilters(DbExceptionFilter)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -41,27 +44,19 @@ export class UsersController {
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
-  findOne(
-    @Param('id') id: string,
-    @GetUser() currentUser: UserResponseDto,
-  ): Promise<UserResponseDto> {
-    if (currentUser.role === 'USER' && currentUser._id !== id) {
-      throw new ForbiddenException('Access denied');
-    }
+  @UseInterceptors(AccessInterceptor)
+  findOne(@Param('id') id: string): Promise<UserResponseDto> {
     return this.usersService.findOneUser(id);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
+  @UseInterceptors(AccessInterceptor)
   update(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
-    @GetUser() currentUser: UserResponseDto,
   ): Promise<UserResponseDto> {
-    if (currentUser.role === 'USER' && currentUser._id !== id) {
-      throw new ForbiddenException('Access denied');
-    }
     return this.usersService.updateUser(id, updateUserDto);
   }
 
