@@ -1,12 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UsersService } from 'src/users/users.service';
+import * as bcrypt from 'bcryptjs';
+import { Types } from 'mongoose';
+
+import { plainToInstance } from 'class-transformer';
 import { AuthResponseDto } from './dto/output/auth-response.dto';
 import { LoginDto } from './dto/input/login.dto';
-import * as bcrypt from 'bcryptjs';
-import { plainToInstance } from 'class-transformer';
-import { UserResponseDto } from 'src/users/dto/output/userResponse.dto';
-import { Types } from 'mongoose';
+
+import { UsersService } from '../users/users.service';
+import { UserResponseDto } from '../users/dto/output/userResponse.dto';
 
 @Injectable()
 export class AuthService {

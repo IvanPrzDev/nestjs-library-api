@@ -6,7 +6,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { UserResponseDto } from 'src/users/dto/output/userResponse.dto';
+import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 
 @Injectable()
 export class AccessInterceptor implements NestInterceptor {

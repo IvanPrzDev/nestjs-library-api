@@ -9,7 +9,7 @@ import {
 import { Request, Response } from 'express';
 import { MongoServerError } from 'mongodb';
 
-@Catch() // Captura todas las excepciones
+@Catch() // Catch all exceptions
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('GlobalExceptionFilter');
 
@@ -21,7 +21,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let status: number;
     let message: string;
 
-    // 1. Errores HTTP de NestJS (HttpException y subclases)
+    // 1. NestJS HTTP errors (HttpException and subclasses)
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
@@ -32,7 +32,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         message = (exceptionResponse as any).message || exception.message;
       }
     }
-    // 2. Errores de MongoDB
+    // 2. MongoDB errors
     else if (exception instanceof MongoServerError) {
       if (exception.code === 11000) {
         status = HttpStatus.BAD_REQUEST;
@@ -47,7 +47,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         );
       }
     }
-    // 3. Errores no reconocidos
+    // 3. Unhandled errors
     else {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
       message = 'Internal server error';
@@ -57,7 +57,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       );
     }
 
-    // Respuesta uniforme para todos los errores
+    // Uniform response for all errors
     const responseBody = {
       statusCode: status,
       message: message,

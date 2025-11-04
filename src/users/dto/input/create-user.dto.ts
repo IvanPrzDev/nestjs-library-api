@@ -1,5 +1,5 @@
 import { IsEmail, IsEnum, IsOptional, IsString } from 'class-validator';
-import { UserRole } from 'src/users/entities/user.entity';
+import { UserRole } from '../../entities/user.entity';
 
 export class CreateUserDto {
   @IsEmail()

@@ -1,4 +1,4 @@
-import { UserResponseDto } from 'src/users/dto/output/userResponse.dto';
+import { UserResponseDto } from '../../../users/dto/output/userResponse.dto';
 
 export class AuthResponseDto {
   accessToken: string;

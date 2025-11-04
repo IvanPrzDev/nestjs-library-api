@@ -3,7 +3,7 @@ import {
   ExecutionContext,
   NotFoundException,
 } from '@nestjs/common';
-import { UserResponseDto } from 'src/users/dto/output/userResponse.dto';
+import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 
 export const GetUser = createParamDecorator(
   (data: string, ctx: ExecutionContext): UserResponseDto => {
