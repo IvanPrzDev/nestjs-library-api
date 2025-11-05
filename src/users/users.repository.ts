@@ -15,7 +15,7 @@ export class UsersRepository {
   }
 
   async findAllUsers(): Promise<User[]> {
-    return this.userModel.find({ isActive: true }).exec();
+    return this.userModel.find().exec();
   }
 
   async findUserById(id: string): Promise<User> {

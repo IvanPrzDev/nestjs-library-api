@@ -38,9 +38,7 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   async findAll(): Promise<UserResponseDto[]> {
     const users: User[] = await this.usersService.findAllUsers();
-    return users.map((user) =>
-      plainToInstance(UserResponseDto, user.toObject()),
-    );
+    return users.map((user) => plainToInstance(UserResponseDto, user));
   }
 
   @Get(':id')

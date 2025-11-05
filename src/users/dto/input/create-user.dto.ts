@@ -3,7 +3,6 @@ import { UserRole } from '../../entities/user.entity';
 
 export class CreateUserDto {
   @IsEmail()
-  @IsString()
   email: string;
 
   @IsString()

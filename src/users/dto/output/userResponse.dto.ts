@@ -1,14 +1,12 @@
 import { Exclude, Expose } from 'class-transformer';
 
+@Exclude()
 export class UserResponseDto {
   @Expose()
   _id: string;
 
   @Expose()
   email: string;
-
-  @Exclude()
-  password: string;
 
   @Expose()
   firstName: string;
@@ -27,8 +25,4 @@ export class UserResponseDto {
 
   @Expose()
   updatedAt: Date;
-
-  constructor(partial: Partial<UserResponseDto>) {
-    Object.assign(this, partial);
-  }
 }

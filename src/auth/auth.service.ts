@@ -1,14 +1,16 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { Types } from 'mongoose';
 
-import { plainToInstance } from 'class-transformer';
 import { AuthResponseDto } from './dto/output/auth-response.dto';
 import { LoginDto } from './dto/input/login.dto';
 
 import { UsersService } from '../users/users.service';
-import { UserResponseDto } from '../users/dto/output/userResponse.dto';
 
 @Injectable()
 export class AuthService {
@@ -25,6 +27,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    if (!user.isActive) {
+      throw new ForbiddenException('Account is deactivated');
+    }
+
     const validPass = await bcrypt.compare(password, user.password);
     if (!validPass) {
       throw new UnauthorizedException('Invalid credentials');
@@ -38,8 +44,6 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign(payload);
 
-    const userResponse = plainToInstance(UserResponseDto, user.toObject());
-
-    return new AuthResponseDto(accessToken, userResponse);
+    return { accessToken };
   }
 }

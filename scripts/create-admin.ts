@@ -6,17 +6,12 @@ import { AppModule } from '../src/app.module';
 import { UsersService } from '../src/users/users.service';
 import { UserRole } from '../src/users/entities/user.entity';
 
-/**
- * Script to create the default admin user
- * Usage: yarn create-admin or npm run create-admin
- */
 async function createAdminUser(): Promise<void> {
   let app;
 
   try {
-    Logger.log('🚀 Initializing NestJS application...');
+    Logger.log('Initializing NestJS application...');
 
-    // Create minimal NestJS application context
     app = await NestFactory.createApplicationContext(AppModule);
 
     Logger.log('Getting UsersService...');
@@ -24,7 +19,6 @@ async function createAdminUser(): Promise<void> {
 
     Logger.log('Creating admin user...');
 
-    // Admin user creation logic
     const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
 
@@ -49,8 +43,6 @@ async function createAdminUser(): Promise<void> {
     } else {
       Logger.log(`Admin user already exists: ${adminEmail}`);
     }
-
-    Logger.log('Admin user initialization completed successfully!');
   } catch (error) {
     Logger.error('Failed to create admin user:', error.message);
     process.exit(1);
@@ -62,5 +54,4 @@ async function createAdminUser(): Promise<void> {
   }
 }
 
-// Execute the script
 void createAdminUser();
