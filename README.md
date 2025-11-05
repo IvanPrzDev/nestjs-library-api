@@ -30,6 +30,10 @@ yarn install
 MONGODB_URI="mongodb://localhost:27017/nestjs-library-api"
 NODE_ENV=development
 PORT=3000
+
+# Admin user configuration
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="admin123"
 ```
 
 3. Start MongoDB with Docker:
@@ -38,7 +42,13 @@ PORT=3000
 docker compose up -d
 ```
 
-4. Run the application:
+4. Create admin user:
+
+```bash
+yarn create-admin
+```
+
+5. Run the application:
 
 ```bash
 # Development mode
@@ -71,12 +81,37 @@ yarn test:debug   # Run tests in debug mode
 # Code Quality
 yarn lint         # Lint and fix code
 yarn format       # Format code with Prettier
+
+# Admin Management
+yarn create-admin # Create admin user (requires .env configuration)
+```
+
+## Running Tests
+
+Requires test database setup:
+
+```bash
+# Setup test environment
+cp .env .env.test  # Copy and modify for test database
+
+# Run tests
+yarn test:e2e
 ```
 
 ## Project Structure
 
 ```
 src/
-├── app.module.ts     # Main application module
-└── main.ts           # Application entry point
+├── app.module.ts       # Main application module
+├── main.ts            # Application entry point
+├── users/             # User management module
+├── auth/              # Authentication module
+└── common/            # Shared utilities
+
+scripts/
+└── create-admin.ts    # Admin user creation script
+
+test/
+├── common/helpers/    # Test helper functions
+└── *.e2e-spec.ts     # End-to-end tests
 ```
