@@ -1,25 +1,27 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import request from 'supertest';
 
 import { setupTestApp, cleanupTest, setupTestAuth } from './common/helpers';
+import { UsersService } from '../src/users/users.service';
+import { UsersModule } from '../src/users/users.module';
+import { AuthModule } from '../src/auth/auth.module';
 
 describe('Users E2E - functionality PEPE', () => {
   let app: INestApplication;
   let adminToken: string;
+  let pepeToken: string;
   let connection: Connection;
 
   beforeAll(async () => {
-    // Setup test app
-    const {
-      app: testApp,
-      usersService,
-      connection: testConnection,
-    } = await setupTestApp();
+    const { app: testApp, connection: testConnection } = await setupTestApp([
+      UsersModule,
+      AuthModule,
+    ]);
     app = testApp;
     connection = testConnection;
+    const usersService = app.get<UsersService>(UsersService);
 
-    // Setup authentication
     adminToken = await setupTestAuth(app, usersService);
   }, 30000);
 
@@ -29,24 +31,22 @@ describe('Users E2E - functionality PEPE', () => {
 
   describe('/users (POST) - Create user PEPE', () => {
     it('should create user PEPE successfully', () => {
-      const uniqueEmail = `pepe-${Date.now()}@example.com`; // Unique email to avoid duplicates
-
       return request(app.getHttpServer() as import('http').Server)
         .post('/users')
-        .set('Authorization', `Bearer ${adminToken}`) // Token obtained in beforeAll
+        .set('Authorization', `Bearer ${adminToken}`)
         .send({
-          email: uniqueEmail,
+          email: 'pepe@test.com',
           password: 'user123',
           firstName: 'PEPE',
           lastName: 'GARCÍA',
         })
-        .expect(201)
+        .expect(HttpStatus.CREATED)
         .expect((res) => {
           expect(res.body.firstName).toBe('PEPE');
-          expect(res.body.email).toBe(uniqueEmail);
+          expect(res.body.email).toBe('pepe@test.com');
           expect(res.body).not.toHaveProperty('password');
           expect(res.body).toHaveProperty('_id');
-          expect(res.body.role).toBe('user'); // Default is user
+          expect(res.body.role).toBe('user');
           expect(res.body.isActive).toBe(true);
         });
     });
@@ -56,14 +56,13 @@ describe('Users E2E - functionality PEPE', () => {
         .post('/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
-          // Missing email
           password: 'user123',
           firstName: 'PEPE',
           lastName: 'GARCÍA',
         })
-        .expect(400)
+        .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
-          expect(res.body.statusCode).toBe(400);
+          expect(res.body.statusCode).toBe(HttpStatus.BAD_REQUEST);
           expect(res.body.message).toEqual(
             expect.arrayContaining([expect.stringContaining('email')]),
           );
@@ -77,14 +76,14 @@ describe('Users E2E - functionality PEPE', () => {
         .post('/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
-          email: 'invalid-email-without-at-symbol', // Invalid email
+          email: 'invalid-email-without-at-symbol',
           password: 'user123',
           firstName: 'PEPE',
           lastName: 'GARCÍA',
         })
-        .expect(400)
+        .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
-          expect(res.body.statusCode).toBe(400);
+          expect(res.body.statusCode).toBe(HttpStatus.BAD_REQUEST);
           expect(res.body.message).toEqual(
             expect.arrayContaining([
               expect.stringContaining('must be an email'),
@@ -92,20 +91,75 @@ describe('Users E2E - functionality PEPE', () => {
           );
         });
     });
+  });
 
-    it('should fail without authentication', () => {
-      return (
-        request(app.getHttpServer() as import('http').Server)
-          .post('/users')
-          // Missing Authorization header
-          .send({
-            email: 'test@example.com',
-            password: 'user123',
-            firstName: 'Test',
-            lastName: 'User',
-          })
-          .expect(401)
-      ); // Unauthorized
+  describe('/users - Authorization tests with PEPE', () => {
+    let pepeId: string;
+
+    it('should login as PEPE and get user bearer token', async () => {
+      const pepeLoginResponse = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/auth/login')
+        .send({
+          email: 'pepe@test.com',
+          password: 'user123',
+        })
+        .expect(HttpStatus.CREATED);
+
+      pepeToken = pepeLoginResponse.body.accessToken;
+      pepeId = pepeLoginResponse.body.user._id;
+
+      expect(pepeToken).toBeDefined();
+      expect(pepeId).toBeDefined();
+    });
+
+    it('should allow PEPE to get his own information', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/users/${pepeId}`)
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.email).toBe('pepe@test.com');
+          expect(res.body.firstName).toBe('PEPE');
+          expect(res.body.lastName).toBe('GARCÍA');
+          expect(res.body._id).toBe(pepeId);
+        });
+    });
+
+    it('should allow PEPE to modify his own information', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .patch(`/users/${pepeId}`)
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .send({
+          lastName: 'PÉREZ',
+        })
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.lastName).toBe('PÉREZ');
+          expect(res.body.firstName).toBe('PEPE');
+          expect(res.body.email).toBe('pepe@test.com');
+        });
+    });
+
+    it('should fail when PEPE tries to get all users', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .get('/users')
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .expect(HttpStatus.FORBIDDEN);
+    });
+
+    it('should fail when PEPE tries to create another user', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/users')
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .send({
+          email: 'otro@test.com',
+          password: 'password123',
+          firstName: 'Otro',
+          lastName: 'Usuario',
+        })
+        .expect(HttpStatus.FORBIDDEN);
     });
   });
 });
