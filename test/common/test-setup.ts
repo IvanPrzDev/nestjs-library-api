@@ -7,7 +7,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
 
-import { GlobalExceptionFilter } from '../../../src/common/exceptions/global-exception.filter';
+import { GlobalExceptionFilter } from '../../src/common/exceptions/global-exception.filter';
 
 export async function setupTestApp(modules: any[] = []): Promise<{
   app: INestApplication;

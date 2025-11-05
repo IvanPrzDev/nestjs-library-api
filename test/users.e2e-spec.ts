@@ -2,7 +2,7 @@ import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import request from 'supertest';
 
-import { setupTestApp, cleanupTest, setupTestAuth } from './common/helpers';
+import { setupTestApp, cleanupTest, setupTestAuth } from './common';
 import { UsersService } from '../src/users/users.service';
 import { UsersModule } from '../src/users/users.module';
 import { AuthModule } from '../src/auth/auth.module';

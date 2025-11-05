@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { INestApplication, HttpStatus } from '@nestjs/common';
-import { UsersService } from '../../../src/users/users.service';
+import { UsersService } from '../../src/users/users.service';
 
 export async function setupTestAuth(
   app: INestApplication,
