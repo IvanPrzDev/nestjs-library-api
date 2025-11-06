@@ -65,8 +65,6 @@ The Swagger interface provides:
 - Request/response schemas
 - Authentication examples
 
-(Api must be up)
-
 ## Available Scripts
 
 ```bash
