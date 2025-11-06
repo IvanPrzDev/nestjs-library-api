@@ -1,0 +1,229 @@
+import { applyDecorators } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiNoContentResponse,
+} from '@nestjs/swagger';
+import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
+import { AuthResponseDto } from '../../auth/dto/output/auth-response.dto';
+
+const commonErrorSchema = {
+  type: 'object',
+  properties: {
+    statusCode: { type: 'number' },
+    message: { type: 'string' },
+    timestamp: { type: 'string', example: '2023-01-01T00:00:00.000Z' },
+    path: { type: 'string' },
+  },
+};
+
+export const ApiCommonResponses = () =>
+  applyDecorators(
+    ApiUnauthorizedResponse({
+      description: 'Invalid or missing JWT token',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 401 },
+          message: { type: 'string', example: 'Invalid credentials' },
+        },
+      },
+    }),
+    ApiForbiddenResponse({
+      description: 'Access denied',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 403 },
+          message: { type: 'string', example: 'Access denied' },
+        },
+      },
+    }),
+  );
+
+export const ApiCreateUser = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Create a new user',
+      description:
+        'Creates a new user in the system. Only admins can create users.',
+    }),
+    ApiCreatedResponse({
+      description: 'User has been successfully created.',
+      type: UserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Validation error or email already exists',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Email already exists' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetAllUsers = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get all users',
+      description:
+        'Retrieves a list of all users in the system. Only admins can access this endpoint.',
+    }),
+    ApiOkResponse({
+      description: 'List of all users retrieved successfully.',
+      type: [UserResponseDto],
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetUser = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get user by ID',
+      description:
+        'Retrieves a specific user by ID. Admins can see any user, regular users can only see their own profile.',
+    }),
+    ApiOkResponse({
+      description: 'User retrieved successfully.',
+      type: UserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid user ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid ID format' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'User not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'User with ID 123 not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiUpdateUser = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Update user',
+      description:
+        'Updates user information. Admins can update any user, regular users can only update their own profile.',
+    }),
+    ApiOkResponse({
+      description: 'User updated successfully.',
+      type: UserResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Validation error or email already exists',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Email already exists' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'User not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'User with ID 123 not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiRemoveUser = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Deactivate user',
+      description:
+        'Deactivates a user (soft delete). Only admins can deactivate users.',
+    }),
+    ApiNoContentResponse({
+      description: 'User deactivated successfully.',
+    }),
+    ApiNotFoundResponse({
+      description: 'User not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'User with ID 123 not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiLogin = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'User login',
+      description: 'Authenticates a user and returns a JWT access token.',
+    }),
+    ApiCreatedResponse({
+      description: 'Login successful, access token returned.',
+      type: AuthResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Validation error',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Validation failed' },
+        },
+      },
+    }),
+    ApiUnauthorizedResponse({
+      description: 'Invalid credentials',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 401 },
+          message: { type: 'string', example: 'Invalid credentials' },
+        },
+      },
+    }),
+    ApiForbiddenResponse({
+      description: 'Account is deactivated',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 403 },
+          message: { type: 'string', example: 'Account is deactivated' },
+        },
+      },
+    }),
+  );

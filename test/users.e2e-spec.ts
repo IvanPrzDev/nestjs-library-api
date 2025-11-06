@@ -1,5 +1,6 @@
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 
 import { setupTestApp, cleanupTest, setupTestAuth } from './common';
@@ -94,7 +95,8 @@ describe('Users E2E - functionality PEPE', () => {
   });
 
   describe('/users - Authorization tests with PEPE', () => {
-    let pepeId: string;
+    let decodedToken: { sub: string };
+    let jwtService: JwtService;
 
     it('should login as PEPE and get user bearer token', async () => {
       const pepeLoginResponse = await request(
@@ -108,28 +110,29 @@ describe('Users E2E - functionality PEPE', () => {
         .expect(HttpStatus.CREATED);
 
       pepeToken = pepeLoginResponse.body.accessToken;
-      pepeId = pepeLoginResponse.body.user._id;
+
+      jwtService = app.get<JwtService>(JwtService);
+      decodedToken = jwtService.decode(pepeToken);
 
       expect(pepeToken).toBeDefined();
-      expect(pepeId).toBeDefined();
     });
 
     it('should allow PEPE to get his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .get(`/users/${pepeId}`)
+        .get(`/users/${decodedToken.sub}`)
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
           expect(res.body.email).toBe('pepe@test.com');
           expect(res.body.firstName).toBe('PEPE');
           expect(res.body.lastName).toBe('GARCÍA');
-          expect(res.body._id).toBe(pepeId);
+          expect(res.body._id).toBe(decodedToken.sub);
         });
     });
 
     it('should allow PEPE to modify his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .patch(`/users/${pepeId}`)
+        .patch(`/users/${decodedToken.sub}`)
         .set('Authorization', `Bearer ${pepeToken}`)
         .send({
           lastName: 'PÉREZ',
