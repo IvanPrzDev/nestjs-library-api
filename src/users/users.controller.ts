@@ -20,7 +20,17 @@ import { plainToInstance } from 'class-transformer';
 import { CreateUserDto } from './dto/input/create-user.dto';
 import { UserResponseDto } from './dto/output/userResponse.dto';
 import { UpdateUserDto } from './dto/input/update-user.dto';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiCreateUser,
+  ApiGetAllUsers,
+  ApiGetUser,
+  ApiUpdateUser,
+  ApiRemoveUser,
+} from '../common/decorators/api-responses';
 
+@ApiTags('users')
+@ApiBearerAuth('JWT-auth')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -28,6 +38,7 @@ export class UsersController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiCreateUser()
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
     const user: User = await this.usersService.createUser(createUserDto);
     return plainToInstance(UserResponseDto, user.toObject());
@@ -36,6 +47,7 @@ export class UsersController {
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiGetAllUsers()
   async findAll(): Promise<UserResponseDto[]> {
     const users: User[] = await this.usersService.findAllUsers();
     return users.map((user) => plainToInstance(UserResponseDto, user));
@@ -45,6 +57,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
+  @ApiGetUser()
   async findOne(@Param('id') id: string): Promise<UserResponseDto> {
     const user: User = await this.usersService.findOneUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
@@ -54,6 +67,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
+  @ApiUpdateUser()
   async update(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
@@ -65,6 +79,7 @@ export class UsersController {
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiRemoveUser()
   async remove(@Param('id') id: string): Promise<UserResponseDto> {
     const user: User = await this.usersService.removeUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
