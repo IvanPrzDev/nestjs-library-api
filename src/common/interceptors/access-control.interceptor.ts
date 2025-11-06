@@ -21,13 +21,15 @@ export class AccessInterceptor implements NestInterceptor {
         throw new ForbiddenException('Access denied');
       }
 
-      const forbiddenFields = ['role', 'isActive'];
-      const hasRestrictedFields = forbiddenFields.some((field) =>
-        Object.prototype.hasOwnProperty.call(bodyData, field),
-      );
+      if (bodyData && typeof bodyData === 'object') {
+        const forbiddenFields = ['role', 'isActive', '_id'];
+        const hasRestrictedFields = forbiddenFields.some((field) =>
+          Object.prototype.hasOwnProperty.call(bodyData, field),
+        );
 
-      if (hasRestrictedFields) {
-        throw new ForbiddenException();
+        if (hasRestrictedFields) {
+          throw new ForbiddenException();
+        }
       }
     }
 

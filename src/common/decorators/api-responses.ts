@@ -7,6 +7,7 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiNoContentResponse,
 } from '@nestjs/swagger';
 import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 import { AuthResponseDto } from '../../auth/dto/output/auth-response.dto';
@@ -165,9 +166,8 @@ export const ApiRemoveUser = () =>
       description:
         'Deactivates a user (soft delete). Only admins can deactivate users.',
     }),
-    ApiOkResponse({
+    ApiNoContentResponse({
       description: 'User deactivated successfully.',
-      type: UserResponseDto,
     }),
     ApiNotFoundResponse({
       description: 'User not found',
@@ -182,7 +182,6 @@ export const ApiRemoveUser = () =>
     }),
     ApiCommonResponses(),
   );
-
 
 export const ApiLogin = () =>
   applyDecorators(

@@ -8,6 +8,7 @@ import {
   Patch,
   UseGuards,
   UseInterceptors,
+  HttpCode,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
@@ -77,11 +78,11 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiRemoveUser()
-  async remove(@Param('id') id: string): Promise<UserResponseDto> {
-    const user: User = await this.usersService.removeUser(id);
-    return plainToInstance(UserResponseDto, user.toObject());
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.usersService.removeUser(id);
   }
 }
