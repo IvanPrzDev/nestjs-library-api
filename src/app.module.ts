@@ -3,7 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { MailerModule } from './mailer/mailer.module';
+import { MailModule } from './mail/mailer.module';
 
 @Module({
   imports: [
@@ -13,7 +13,7 @@ import { MailerModule } from './mailer/mailer.module';
     ),
     UsersModule,
     AuthModule,
-    MailerModule,
+    MailModule,
   ],
   controllers: [],
   providers: [],

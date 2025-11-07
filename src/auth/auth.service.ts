@@ -7,16 +7,18 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { Types } from 'mongoose';
 
-import { AuthResponseDto } from './dto/output/auth-response.dto';
-import { LoginDto } from './dto/input/login.dto';
+import { AuthResponseDto } from './dto/output';
+import { LoginDto } from './dto/input';
 
 import { UsersService } from '../users/users.service';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {

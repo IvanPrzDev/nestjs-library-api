@@ -2,8 +2,8 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
 import { AuthService } from './auth.service';
-import { AuthResponseDto } from './dto/output/auth-response.dto';
-import { LoginDto } from './dto/input/login.dto';
+import { AuthResponseDto } from './dto/output';
+import { LoginDto } from './dto/input';
 import { ApiLogin } from '../common/decorators/api-responses';
 
 @ApiTags('auth')
