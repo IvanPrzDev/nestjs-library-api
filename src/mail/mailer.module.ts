@@ -3,7 +3,6 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { join } from 'path';
 import { MailService } from './mail.service';
-import { MailController } from './mail.controller';
 
 @Module({
   imports: [
@@ -32,7 +31,6 @@ import { MailController } from './mail.controller';
       }),
     }),
   ],
-  controllers: [MailController],
   providers: [MailService],
   exports: [MailService],
 })

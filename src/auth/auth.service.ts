@@ -9,6 +9,7 @@ import { Types } from 'mongoose';
 
 import { AuthResponseDto } from './dto/output';
 import { LoginDto } from './dto/input';
+import { generateRandomPassword } from '../common/utils/password.utils';
 
 import { UsersService } from '../users/users.service';
 import { MailService } from 'src/mail/mail.service';
@@ -47,5 +48,38 @@ export class AuthService {
     const accessToken = this.jwtService.sign(payload);
 
     return { accessToken };
+  }
+
+  async forgotPassword(forgotPasswordDto: {
+    email: string;
+  }): Promise<{ message: string }> {
+    const user = await this.usersService.findUserByEmail(
+      forgotPasswordDto.email,
+    );
+    if (!user) {
+      return {
+        message: 'If that email is registered, a password reset has been sent',
+      };
+    }
+    const newPassword = generateRandomPassword();
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await this.usersService.updateUser(
+      (user._id as Types.ObjectId).toHexString(),
+      { password: hashedPassword },
+    );
+
+    await this.mailService.sendEmail({
+      to: user.email,
+      firstName: user.firstName,
+      password: newPassword,
+      subject: 'Password Reset',
+      text: `Hello ${user.firstName}, your new password is: ${newPassword}`,
+    });
+
+    return {
+      message: 'If email is registered, a password reset has been sent',
+    };
   }
 }

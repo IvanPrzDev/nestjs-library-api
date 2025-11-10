@@ -4,6 +4,7 @@ import {
   SendWelcomeEmailDto,
   SendPasswordResetDto,
   SendEmailConfirmationDto,
+  DefaultEmailDto,
 } from './dto';
 
 @Injectable()
@@ -55,6 +56,15 @@ export class MailService {
         firstName,
         confirmationUrl,
       },
+    });
+  }
+
+  async sendEmail(defaultEmailDto: DefaultEmailDto): Promise<void> {
+    const { to, subject, text } = defaultEmailDto;
+    await this.mailerService.sendMail({
+      to,
+      subject,
+      text,
     });
   }
 }

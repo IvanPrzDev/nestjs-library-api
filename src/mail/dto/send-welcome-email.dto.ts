@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsNotEmpty } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class SendWelcomeEmailDto {
   @IsEmail()
@@ -8,6 +8,14 @@ export class SendWelcomeEmailDto {
   @IsString()
   @IsNotEmpty()
   firstName: string;
+
+  @IsString()
+  @IsOptional()
+  subject?: string;
+
+  @IsString()
+  @IsOptional()
+  content?: string;
 
   @IsString()
   @IsNotEmpty()

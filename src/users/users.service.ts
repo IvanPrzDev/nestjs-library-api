@@ -4,15 +4,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 
-import { User } from './entities/user.entity';
-import { CreateUserDto } from './dto/input/create-user.dto';
+import { User, UserRole } from './entities/user.entity';
+import { CreateUserDto, UpdateUserDto, RegisterDto } from './dto/input';
 import { UsersRepository } from './users.repository';
-import { UpdateUserDto } from './dto/input/update-user.dto';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly mailService: MailService,
+  ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
     const hashedPassword: string = await bcrypt.hash(
@@ -23,6 +27,30 @@ export class UsersService {
     const userToCreate: CreateUserDto & { password: string } = {
       ...createUserDto,
       password: hashedPassword,
+    };
+
+    const user: User = await this.usersRepository.createUser(userToCreate);
+
+    await this.mailService.sendEmail({
+      to: user.email,
+      firstName: user.firstName,
+      password: createUserDto.password,
+      subject: 'Welcome to Library System',
+      text: `Hello ${user.firstName}, welcome to our Library System! Your account has been created successfully. Your password is: ${createUserDto.password}`,
+    });
+    return user;
+  }
+
+  async registerUser(registerDto: RegisterDto): Promise<User> {
+    const hashedPassword: string = await bcrypt.hash(registerDto.password, 10);
+    const confirmationToken = crypto.randomBytes(32).toString('hex');
+
+    const userToCreate = {
+      ...registerDto,
+      password: hashedPassword,
+      isActive: false,
+      emailConfirmationToken: confirmationToken,
+      role: UserRole.USER,
     };
 
     const user: User = await this.usersRepository.createUser(userToCreate);
