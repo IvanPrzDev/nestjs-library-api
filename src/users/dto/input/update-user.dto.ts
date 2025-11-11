@@ -59,4 +59,11 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Email confirmation token',
+  })
+  @IsOptional()
+  @IsString()
+  emailConfirmationToken?: string;
 }

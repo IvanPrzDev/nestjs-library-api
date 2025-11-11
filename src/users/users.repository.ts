@@ -26,6 +26,10 @@ export class UsersRepository {
     return this.userModel.findOne({ email }).exec();
   }
 
+  async findUserByConfirmationToken(token: string): Promise<User> {
+    return this.userModel.findOne({ emailConfirmationToken: token }).exec();
+  }
+
   async updateUser(id: string, updateData: UpdateUserDto): Promise<User> {
     return this.userModel
       .findByIdAndUpdate(id, updateData, { new: true })

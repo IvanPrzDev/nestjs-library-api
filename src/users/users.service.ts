@@ -10,6 +10,7 @@ import { User, UserRole } from './entities/user.entity';
 import { CreateUserDto, UpdateUserDto, RegisterDto } from './dto/input';
 import { UsersRepository } from './users.repository';
 import { MailService } from 'src/mail/mail.service';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class UsersService {
@@ -54,7 +55,40 @@ export class UsersService {
     };
 
     const user: User = await this.usersRepository.createUser(userToCreate);
+    const confirmationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/${confirmationToken}`;
+
+    await this.mailService.sendEmail({
+      to: user.email,
+      firstName: user.firstName,
+      password: '',
+      subject: 'Confirm Your Email',
+      text: `Hello ${user.firstName}, please confirm your email by clicking this link: ${confirmationUrl}`,
+    });
     return user;
+  }
+
+  async findUserByConfirmationToken(token: string): Promise<User> {
+    return this.usersRepository.findUserByConfirmationToken(token);
+  }
+
+  async confirmUserEmail(token: string): Promise<{ message: string }> {
+    const user: User =
+      await this.usersRepository.findUserByConfirmationToken(token);
+    if (!user) {
+      throw new NotFoundException(
+        `User with confirmation token ${token} not found`,
+      );
+    }
+    if (user.isActive) {
+      throw new BadRequestException('Email is already confirmed');
+    }
+
+    await this.updateUser((user._id as Types.ObjectId).toHexString(), {
+      isActive: true,
+      emailConfirmationToken: null,
+    });
+
+    return { message: 'Email confirmed successfully' };
   }
 
   async findAllUsers(): Promise<User[]> {

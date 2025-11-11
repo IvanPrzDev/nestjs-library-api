@@ -28,6 +28,7 @@ import {
   ApiUpdateUser,
   ApiRemoveUser,
 } from '../common/decorators/api-responses';
+import { RegisterDto } from './dto/input';
 
 @ApiTags('users')
 @ApiBearerAuth('JWT-auth')
@@ -42,6 +43,24 @@ export class UsersController {
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
     const user: User = await this.usersService.createUser(createUserDto);
     return plainToInstance(UserResponseDto, user.toObject());
+  }
+
+  @Post('register')
+  async register(
+    @Body() registerDto: RegisterDto,
+  ): Promise<{ message: string }> {
+    await this.usersService.registerUser(registerDto);
+    return {
+      message:
+        'Registration successful. Please check your email to confirm your account.',
+    };
+  }
+
+  @Get('confirm/:token')
+  async confirmEmail(
+    @Param('token') token: string,
+  ): Promise<{ message: string }> {
+    return this.usersService.confirmUserEmail(token);
   }
 
   @Get()
