@@ -22,7 +22,7 @@ export class AccessInterceptor implements NestInterceptor {
       }
 
       if (bodyData) {
-        const forbiddenFields = ['role', 'isActive'];
+        const forbiddenFields = ['role', 'isActive', '_id'];
         const hasRestrictedFields = forbiddenFields.some((field) =>
           Object.prototype.hasOwnProperty.call(bodyData, field),
         );

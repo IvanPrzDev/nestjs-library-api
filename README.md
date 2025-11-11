@@ -6,13 +6,13 @@
 
 ## Description
 
-A NestJS project with clear structure and main libraries imported. Built with Node.js LTS, MongoDB, and Docker for development.
+**Work in Progress** - A modern REST API for library management built with NestJS. This project is currently under active development and aims to provide a comprehensive library management system with user authentication, role-based access control, and complete CRUD operations.
 
 **Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Yarn
 
 ## Prerequisites
 
-- Node.js LTS (v18+)
+- Node.js v22.21.0
 - Yarn
 - Docker & Docker Compose
 
@@ -24,17 +24,11 @@ A NestJS project with clear structure and main libraries imported. Built with No
 yarn install
 ```
 
-2. Configure environment variables in `.env`:
+2. Configure environment variables:
 
-```env
-MONGODB_URI="mongodb://localhost:27017/nestjs-library-api"
-NODE_ENV=development
-PORT=3000
-
-# Admin user configuration
-ADMIN_EMAIL="admin@example.com"
-ADMIN_PASSWORD="admin123"
-```
+- Copy and paste .env.example
+- Rename to .env
+- change values using recomendations
 
 3. Start MongoDB with Docker:
 
@@ -42,7 +36,7 @@ ADMIN_PASSWORD="admin123"
 docker compose up -d
 ```
 
-4. Create admin user:
+4. Create admin user script:
 
 ```bash
 yarn create-admin
@@ -58,6 +52,18 @@ yarn start:dev
 yarn build
 yarn start:prod
 ```
+
+## API Documentation
+
+The API includes Swagger documentation:
+
+- **Swagger UI**: http://localhost:3000/api
+
+The Swagger interface provides:
+
+- Complete endpoint documentation
+- Request/response schemas
+- Authentication examples
 
 ## Available Scripts
 
