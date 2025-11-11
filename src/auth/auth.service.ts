@@ -79,7 +79,7 @@ export class AuthService {
     });
 
     return {
-      message: 'If email is registered, a password reset has been sent',
+      message: 'If that email is registered, a password reset has been sent',
     };
   }
 }

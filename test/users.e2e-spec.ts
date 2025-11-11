@@ -7,7 +7,7 @@ import { UsersService } from '../src/users/users.service';
 import { UsersModule } from '../src/users/users.module';
 import { AuthModule } from '../src/auth/auth.module';
 
-describe('Users E2E - functionality PEPE', () => {
+describe('Users E2E - functionality User PEPE', () => {
   let app: INestApplication;
   let adminToken: string;
   let pepeToken: string;
@@ -29,8 +29,8 @@ describe('Users E2E - functionality PEPE', () => {
     await cleanupTest(app, connection);
   }, 15000);
 
-  describe('/users (POST) - Create user PEPE', () => {
-    it('should create user PEPE successfully', () => {
+  describe('/users (POST) - Create user', () => {
+    it('should create user successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
         .post('/users')
         .set('Authorization', `Bearer ${adminToken}`)
@@ -93,10 +93,10 @@ describe('Users E2E - functionality PEPE', () => {
     });
   });
 
-  describe('/users - Authorization tests with PEPE', () => {
+  describe('/users - Authorization tests with user', () => {
     let pepeId: string;
 
-    it('should login as PEPE and get user bearer token', async () => {
+    it('should login as user and get user bearer token', async () => {
       const pepeLoginResponse = await request(
         app.getHttpServer() as import('http').Server,
       )
@@ -108,13 +108,16 @@ describe('Users E2E - functionality PEPE', () => {
         .expect(HttpStatus.CREATED);
 
       pepeToken = pepeLoginResponse.body.accessToken;
-      pepeId = pepeLoginResponse.body.user._id;
+
+      const usersService = app.get<UsersService>(UsersService);
+      const pepeUser = await usersService.findUserByEmail('pepe@test.com');
+      pepeId = (pepeUser._id as any).toHexString();
 
       expect(pepeToken).toBeDefined();
       expect(pepeId).toBeDefined();
     });
 
-    it('should allow PEPE to get his own information', async () => {
+    it('should allow user to get his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
         .get(`/users/${pepeId}`)
         .set('Authorization', `Bearer ${pepeToken}`)
@@ -127,7 +130,7 @@ describe('Users E2E - functionality PEPE', () => {
         });
     });
 
-    it('should allow PEPE to modify his own information', async () => {
+    it('should allow user to modify his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
         .patch(`/users/${pepeId}`)
         .set('Authorization', `Bearer ${pepeToken}`)
@@ -142,14 +145,14 @@ describe('Users E2E - functionality PEPE', () => {
         });
     });
 
-    it('should fail when PEPE tries to get all users', async () => {
+    it('should fail when user tries to get all users', async () => {
       await request(app.getHttpServer() as import('http').Server)
         .get('/users')
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.FORBIDDEN);
     });
 
-    it('should fail when PEPE tries to create another user', async () => {
+    it('should fail when user tries to create another user', async () => {
       await request(app.getHttpServer() as import('http').Server)
         .post('/users')
         .set('Authorization', `Bearer ${pepeToken}`)

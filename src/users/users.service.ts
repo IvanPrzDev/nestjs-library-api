@@ -75,9 +75,7 @@ export class UsersService {
     const user: User =
       await this.usersRepository.findUserByConfirmationToken(token);
     if (!user) {
-      throw new NotFoundException(
-        `User with confirmation token ${token} not found`,
-      );
+      throw new NotFoundException(`User not found`);
     }
     if (user.isActive) {
       throw new BadRequestException('Email is already confirmed');

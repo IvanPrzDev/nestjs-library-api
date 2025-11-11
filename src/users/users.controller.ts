@@ -46,14 +46,9 @@ export class UsersController {
   }
 
   @Post('register')
-  async register(
-    @Body() registerDto: RegisterDto,
-  ): Promise<{ message: string }> {
-    await this.usersService.registerUser(registerDto);
-    return {
-      message:
-        'Registration successful. Please check your email to confirm your account.',
-    };
+  async register(@Body() registerDto: RegisterDto): Promise<UserResponseDto> {
+    const user = await this.usersService.registerUser(registerDto);
+    return plainToInstance(UserResponseDto, user.toObject());
   }
 
   @Get('confirm/:token')
