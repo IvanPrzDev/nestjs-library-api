@@ -59,6 +59,22 @@ export class MailService {
     });
   }
 
+  async sendAccountDeactivation(
+    sendEmailConfirmationDto: SendEmailConfirmationDto,
+  ): Promise<void> {
+    const { email, firstName, confirmationUrl } = sendEmailConfirmationDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Confirm Account Deactivation',
+      template: './account-deactivation',
+      context: {
+        firstName,
+        confirmationUrl,
+      },
+    });
+  }
+
   async sendEmail(defaultEmailDto: DefaultEmailDto): Promise<void> {
     const { to, subject, text } = defaultEmailDto;
     await this.mailerService.sendMail({

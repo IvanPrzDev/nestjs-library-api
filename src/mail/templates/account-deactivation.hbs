@@ -1,0 +1,24 @@
+<html>
+  <head>
+    <meta charset='utf-8' />
+    <title>Confirm Account Deactivation</title>
+  </head>
+  <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
+    <h1 style='color: #dc3545;'>Confirm Account Deactivation</h1>
+    <p>Hello {{firstName}},</p>
+    <p>You have requested to deactivate your account. Click the button below to
+      confirm:</p>
+
+    <div style='text-align: center; margin: 30px 0;'>
+      <a
+        href='{{confirmationUrl}}'
+        style='background-color: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;'
+      >
+        DEACTIVATE ACCOUNT
+      </a>
+    </div>
+
+    <p>If you didn't request this, you can safely ignore this email.</p>
+    <p>Best regards,<br />The Library Team</p>
+  </body>
+</html>

@@ -30,6 +30,8 @@ import {
   ApiRemoveUser,
 } from '../common/decorators/api-responses';
 import { RegisterDto } from './dto/input';
+import { GetUser } from 'src/auth/decorators/get-user.decorator';
+import { Types } from 'mongoose';
 
 @ApiTags('users')
 @ApiBearerAuth('JWT-auth')
@@ -57,6 +59,24 @@ export class UsersController {
     @Param('token') token: string,
   ): Promise<{ message: string }> {
     return this.usersService.confirmUserEmail(token);
+  }
+
+  @Post('request-deactivation')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.USER, UserRole.ADMIN)
+  async requestDeactivation(
+    @GetUser() user: User,
+  ): Promise<{ message: string }> {
+    return this.usersService.requestDeactivation(
+      (user._id as Types.ObjectId).toHexString(),
+    );
+  }
+
+  @Get('confirm-deactivation/:token')
+  async confirmDeactivation(
+    @Param('token') token: string,
+  ): Promise<{ message: string }> {
+    return await this.usersService.confirmDeactivation(token);
   }
 
   @Get()

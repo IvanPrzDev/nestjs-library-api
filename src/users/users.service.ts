@@ -32,12 +32,10 @@ export class UsersService {
 
     const user: User = await this.usersRepository.createUser(userToCreate);
 
-    await this.mailService.sendEmail({
-      to: user.email,
+    await this.mailService.sendWelcomeEmail({
+      email: user.email,
       firstName: user.firstName,
       password: createUserDto.password,
-      subject: 'Welcome to Library System',
-      text: `Hello ${user.firstName}, welcome to our Library System! Your account has been created successfully. Your password is: ${createUserDto.password}`,
     });
     return user;
   }
@@ -57,12 +55,10 @@ export class UsersService {
     const user: User = await this.usersRepository.createUser(userToCreate);
     const confirmationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/${confirmationToken}`;
 
-    await this.mailService.sendEmail({
-      to: user.email,
+    await this.mailService.sendEmailConfirmation({
+      email: user.email,
       firstName: user.firstName,
-      password: '',
-      subject: 'Confirm Your Email',
-      text: `Hello ${user.firstName}, please confirm your email by clicking this link: ${confirmationUrl}`,
+      confirmationUrl: confirmationUrl,
     });
     return user;
   }
@@ -106,6 +102,10 @@ export class UsersService {
   }
 
   async updateUser(id: string, updateData: UpdateUserDto): Promise<User> {
+    if (updateData.password) {
+      updateData.password = await bcrypt.hash(updateData.password, 10);
+    }
+
     const user: User = await this.usersRepository.updateUser(id, updateData);
     if (!user) throw new NotFoundException(`User with ID ${id} not found`);
     return user;
@@ -121,5 +121,45 @@ export class UsersService {
 
   async delete(id: string): Promise<void> {
     await this.usersRepository.deleteUser(id);
+  }
+
+  async requestDeactivation(userId: string): Promise<{ message: string }> {
+    const user: User = await this.findOneUser(userId);
+    if (!user.isActive)
+      throw new BadRequestException('Account is already deactivated');
+    if (!user) {
+      throw new NotFoundException(`User with ID ${user.id} not found`);
+    }
+
+    const deactivationToken = crypto.randomBytes(32).toString('hex');
+    await this.updateUser(userId, {
+      emailConfirmationToken: deactivationToken,
+    });
+
+    const deactivationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/deactivate/${deactivationToken}`;
+    await this.mailService.sendAccountDeactivation({
+      email: user.email,
+      firstName: user.firstName,
+      confirmationUrl: deactivationUrl,
+    });
+    return { message: 'Deactivation email sent successfully' };
+  }
+
+  async confirmDeactivation(token: string): Promise<{ message: string }> {
+    const user: User =
+      await this.usersRepository.findUserByConfirmationToken(token);
+    if (!user) {
+      throw new NotFoundException(`Invalid deactivation token`);
+    }
+    if (!user.isActive) {
+      throw new BadRequestException('Account is already deactivated');
+    }
+
+    await this.updateUser((user._id as Types.ObjectId).toHexString(), {
+      isActive: false,
+      emailConfirmationToken: null,
+    });
+
+    return { message: 'Account deactivated successfully' };
   }
 }

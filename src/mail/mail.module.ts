@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
+import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { join } from 'path';
 import { MailService } from './mail.service';
@@ -23,7 +24,8 @@ import { MailService } from './mail.service';
           from: `"No Reply" <${configService.get<string>('MAILER_SENDER')}>`,
         },
         template: {
-          dir: join(__dirname, 'templates'),
+          dir: join(process.cwd(), 'dist/mail/templates'),
+          adapter: new HandlebarsAdapter(),
           options: {
             strict: true,
           },

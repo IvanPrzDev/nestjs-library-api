@@ -70,12 +70,10 @@ export class AuthService {
       { password: hashedPassword },
     );
 
-    await this.mailService.sendEmail({
-      to: user.email,
+    await this.mailService.sendPasswordReset({
+      email: user.email,
       firstName: user.firstName,
-      password: newPassword,
-      subject: 'Password Reset',
-      text: `Hello ${user.firstName}, your new password is: ${newPassword}`,
+      resetUrl: newPassword,
     });
 
     return {

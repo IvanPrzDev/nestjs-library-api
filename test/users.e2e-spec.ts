@@ -12,14 +12,17 @@ describe('Users E2E - functionality User PEPE', () => {
   let adminToken: string;
   let pepeToken: string;
   let connection: Connection;
+  let mockSendMail: jest.MockedFunction<any>;
 
   beforeAll(async () => {
-    const { app: testApp, connection: testConnection } = await setupTestApp([
-      UsersModule,
-      AuthModule,
-    ]);
+    const {
+      app: testApp,
+      connection: testConnection,
+      mockSendMail: mockMail,
+    } = await setupTestApp([UsersModule, AuthModule]);
     app = testApp;
     connection = testConnection;
+    mockSendMail = mockMail;
     const usersService = app.get<UsersService>(UsersService);
 
     adminToken = await setupTestAuth(app, usersService);
@@ -30,6 +33,10 @@ describe('Users E2E - functionality User PEPE', () => {
   }, 15000);
 
   describe('/users (POST) - Create user', () => {
+    beforeEach(() => {
+      mockSendMail.mockClear();
+    });
+
     it('should create user successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
         .post('/users')
@@ -49,6 +56,32 @@ describe('Users E2E - functionality User PEPE', () => {
           expect(res.body.role).toBe('user');
           expect(res.body.isActive).toBe(true);
         });
+    });
+
+    it('should send welcome email with password when creating user', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          email: 'emailtest@test.com',
+          password: 'testpass456',
+          firstName: 'EmailTest',
+          lastName: 'User',
+        })
+        .expect(HttpStatus.CREATED);
+
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'emailtest@test.com',
+          subject: 'Welcome to Library System',
+          template: './welcome',
+          context: expect.objectContaining({
+            firstName: 'EmailTest',
+            password: 'testpass456',
+          }),
+        }),
+      );
     });
 
     it('should fail without required email field', () => {
@@ -164,5 +197,90 @@ describe('Users E2E - functionality User PEPE', () => {
         })
         .expect(HttpStatus.FORBIDDEN);
     });
+  });
+  describe('users - User Self-Deactivation', () => {
+    beforeEach(() => {
+      mockSendMail.mockClear();
+    });
+
+    it('should allow user Pepe to request account deactivation', async () => {
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/users/request-deactivation')
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .expect(HttpStatus.CREATED);
+
+      expect(response.body.message).toBe(
+        'Deactivation email sent successfully',
+      );
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'pepe@test.com',
+          subject: 'Confirm Account Deactivation',
+          template: './account-deactivation',
+          context: expect.objectContaining({
+            firstName: 'PEPE',
+            confirmationUrl: expect.any(String),
+          }),
+        }),
+      );
+    });
+    it('should confirm account deactivation and disable login', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/users/confirm-deactivation/:token')
+        .set('Authorization', `Bearer ${pepeToken}`);
+
+      const userService = app.get<UsersService>(UsersService);
+      const pepe = await userService.findUserByEmail('pepe@test.com');
+      const deactivationToken = pepe.emailConfirmationToken;
+
+      const confirmResponse = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .get(`/users/confirm-deactivation/${deactivationToken}`)
+        .expect(HttpStatus.OK);
+
+      expect(confirmResponse.body.message).toBe(
+        'Account deactivated successfully',
+      );
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/auth/login')
+        .send({
+          email: 'pepe@test.com',
+          password: 'password123',
+        })
+        .expect(HttpStatus.FORBIDDEN)
+        .expect((res) => {
+          expect(res.body.message).toBe('Account is deactivated');
+        });
+    });
+    it('should not allow deactivation request for already deactivated account', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/users/request-deactivation')
+        .set('Authorization', `Bearer ${pepeToken}`)
+        .expect(HttpStatus.FORBIDDEN);
+    });
+  });
+  it('should fail deactivation request without authentication', async () => {
+    await request(app.getHttpServer() as import('http').Server)
+      .post('/users/request-deactivation')
+      .expect(HttpStatus.UNAUTHORIZED);
+  });
+
+  it('should fail confirmation with invalid token', async () => {
+    await request(app.getHttpServer() as import('http').Server)
+      .get('/users/confirm-deactivation/invalid-token')
+      .expect(HttpStatus.NOT_FOUND)
+      .expect((res) => {
+        expect(res.body.message).toBe('Invalid deactivation token');
+      });
+  });
+
+  it('should fail confirmation with empty token', async () => {
+    await request(app.getHttpServer() as import('http').Server)
+      .get('/users/confirm-deactivation/')
+      .expect(HttpStatus.UNAUTHORIZED);
   });
 });

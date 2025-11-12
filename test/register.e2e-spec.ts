@@ -55,7 +55,12 @@ describe('Register E2E Test', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: registerData.email,
-          subject: expect.stringContaining('Confirm'),
+          subject: 'Confirm Your Email',
+          template: './email-confirmation',
+          context: expect.objectContaining({
+            firstName: 'Test',
+            confirmationUrl: expect.any(String),
+          }),
         }),
       );
 
