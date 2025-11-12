@@ -1,6 +1,6 @@
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
-import { setupTestApp, cleanupTest } from './common';
+import { setupTestApp, cleanupTest } from '../common';
 import { UsersService } from 'src/users/users.service';
 import { UsersModule } from 'src/users/users.module';
 import { AuthModule } from 'src/auth/auth.module';

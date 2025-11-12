@@ -6,9 +6,21 @@
 
 ## Description
 
-**Work in Progress** - A modern REST API for library management built with NestJS. This project is currently under active development and aims to provide a comprehensive library management system with user authentication, role-based access control, and complete CRUD operations.
+**WIP**
+A REST API for library management built with NestJS. This project provides user authentication, role-based access control, complete CRUD operations, email notifications with HTML templates, and user self-management features.
 
-**Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Yarn
+**Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Handlebars, Nodemailer
+
+## Features
+
+- User registration with email confirmation
+- JWT-based authentication and authorization
+- Role-based access control (Admin/User)
+- Password reset with email notifications
+- User self-deactivation
+- HTML email templates with Handlebars
+- Comprehensive E2E test coverage
+- API documentation with Swagger
 
 ## Prerequisites
 
@@ -77,13 +89,6 @@ yarn start:debug  # Start in debug mode
 yarn build        # Build for production
 yarn start:prod   # Run production build
 
-# Testing
-yarn test         # Run unit tests
-yarn test:watch   # Run tests in watch mode
-yarn test:cov     # Run tests with coverage report
-yarn test:e2e     # Run end-to-end tests
-yarn test:debug   # Run tests in debug mode
-
 # Code Quality
 yarn lint         # Lint and fix code
 yarn format       # Format code with Prettier
@@ -94,30 +99,32 @@ yarn create-admin # Create admin user (requires .env configuration)
 
 ## Running Tests
 
-Requires test database setup:
-
 ```bash
-# Setup test environment
-cp .env .env.test  # Copy and modify for test database
+# E2E Tests
+yarn test:e2e     # Run end-to-end tests
+yarn test:cov     # Run tests with coverage report
 
-# Run tests
-yarn test:e2e
+# Individual test files
+yarn test:e2e test/users.e2e-spec.ts
+yarn test:e2e test/auth.e2e-spec.ts
 ```
 
 ## Project Structure
 
 ```
 src/
-├── app.module.ts       # Main application module
-├── main.ts            # Application entry point
-├── users/             # User management module
-├── auth/              # Authentication module
-└── common/            # Shared utilities
-
-scripts/
-└── create-admin.ts    # Admin user creation script
+├── app.module.ts         # Main application module
+├── main.ts              # Application entry point
+├── users/               # User management module
+├── auth/                # Authentication module
+├── mail/                # Email service with HTML templates
+│   └── templates/       # Handlebars email templates
+└── common/              # Shared utilities and guards
 
 test/
-├── common/helpers/    # Test helper functions
-└── *.e2e-spec.ts     # End-to-end tests
+├── common/              # Test utilities and helpers
+└── *.e2e-spec.ts        # End-to-end test suites
+
+scripts/
+└── create-admin.ts      # Admin user creation script
 ```

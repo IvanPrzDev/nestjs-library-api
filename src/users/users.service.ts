@@ -136,7 +136,7 @@ export class UsersService {
       emailConfirmationToken: deactivationToken,
     });
 
-    const deactivationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/deactivate/${deactivationToken}`;
+    const deactivationUrl = `${process.env.EMAIL_CONFIRMATION_URL}-deactivation/${deactivationToken}`;
     await this.mailService.sendAccountDeactivation({
       email: user.email,
       firstName: user.firstName,

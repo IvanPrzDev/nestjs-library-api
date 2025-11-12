@@ -63,11 +63,9 @@ export class AuthService {
     }
     const newPassword = generateRandomPassword();
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
     await this.usersService.updateUser(
       (user._id as Types.ObjectId).toHexString(),
-      { password: hashedPassword },
+      { password: newPassword },
     );
 
     await this.mailService.sendPasswordReset({
