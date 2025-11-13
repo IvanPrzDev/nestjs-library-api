@@ -1,18 +1,23 @@
-// @ts-nocheck
-/* eslint-disable */
 const { MongoClient } = require('mongodb');
 const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 async function createAdminUser() {
-  const client = new MongoClient(process.env.DATABASE_URL);
+  const databaseUrl = process.env.DATABASE_URL || process.env.MONGODB_URI;
+
+  if (!databaseUrl) {
+    console.error('Error: DATABASE_URL o MONGODB_URI no definidas en .env');
+    return;
+  }
+
+  const client = new MongoClient(databaseUrl);
 
   try {
     await client.connect();
 
-    const db = client.db();
+    const dbName = process.env.MONGO_INITDB_DATABASE || 'nestjs-library-api';
+    const db = client.db(dbName);
     const usersCollection = db.collection('users');
-
     const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
 
