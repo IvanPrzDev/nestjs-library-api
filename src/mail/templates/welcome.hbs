@@ -1,0 +1,162 @@
+<html lang='es'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>¡Bienvenido al Sistema de Biblioteca!</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 300;
+      }
+      .content {
+        padding: 40px 30px;
+        line-height: 1.8;
+        color: #333333;
+      }
+      .welcome-icon {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 60px;
+      }
+      .credentials-box {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        margin: 30px 0;
+        border: 2px solid #007bff;
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+      }
+      .password-text {
+        color: #333;
+        font-family: 'Courier New', monospace;
+        font-size: 18px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        background-color: #ffffff;
+        padding: 15px 20px;
+        border-radius: 8px;
+        display: inline-block;
+        border: 1px solid #dee2e6;
+        margin: 10px 0;
+      }
+      .features-section {
+        background-color: #f8f9fa;
+        padding: 25px;
+        border-radius: 8px;
+        margin: 30px 0;
+        border-left: 4px solid #28a745;
+      }
+      .security-tips {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+      }
+      .footer {
+        background-color: #f8f9fa;
+        padding: 30px;
+        text-align: center;
+        color: #6c757d;
+        font-size: 14px;
+      }
+      .divider {
+        height: 3px;
+        background: linear-gradient(90deg, #007bff, #6610f2);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        <h1>🔐 Sistema de Usuarios</h1>
+      </div>
+      <div class='divider'></div>
+
+      <div class='content'>
+        <div class='welcome-icon'>🎉</div>
+
+        <h2
+          style='text-align: center; color: #007bff; margin-bottom: 30px;'
+        >¡Bienvenido/a al Sistema!</h2>
+
+        <p style='font-size: 16px;'>¡Hola <strong>{{firstName}}</strong>!</p>
+
+        <p>¡Felicidades! Tu cuenta en nuestro sistema ha sido creada
+          exitosamente. Ahora tienes acceso completo a todas las funcionalidades
+          disponibles.</p>
+
+        <div class='credentials-box'>
+          <p style='margin: 0; color: #007bff; font-weight: 600;'>🔐 Tus
+            credenciales de acceso:</p>
+          <div style='margin: 20px 0;'>
+            <p style='margin: 5px 0; color: #333;'><strong>Email:</strong>
+              Tu dirección de correo registrada</p>
+            <p style='margin: 5px 0; color: #333;'><strong>Contraseña temporal:</strong></p>
+            <div class='password-text'>{{password}}</div>
+          </div>
+          <p style='margin: 0; font-size: 14px; color: #6c757d;'>👆 Guarda esta
+            información de forma segura</p>
+        </div>
+
+        <div class='features-section'>
+          <p style='margin: 0; color: #28a745; font-weight: 600;'>🌟 ¿Qué puedes
+            hacer ahora?</p>
+          <ul style='margin: 15px 0 0 0; color: #333;'>
+            <li>🔐 Iniciar sesión con tus credenciales</li>
+            <li>👤 Administrar tu perfil de usuario</li>
+            <li>🔄 Cambiar tu contraseña cuando lo necesites</li>
+            <li>📧 Recibir notificaciones importantes del sistema</li>
+            <li>🛡️ Disfrutar de un sistema seguro y confiable</li>
+          </ul>
+        </div>
+
+        <div class='security-tips'>
+          <p style='margin: 0; color: #856404; font-weight: 600;'>🛡️ Consejos de
+            seguridad:</p>
+          <ul style='margin: 15px 0 0 0; color: #856404;'>
+            <li>Cambia tu contraseña temporal en tu primer inicio de sesión</li>
+            <li>Usa una contraseña única y segura</li>
+            <li>No compartas tus credenciales con nadie</li>
+            <li>Cierra sesión cuando uses dispositivos públicos</li>
+          </ul>
+        </div>
+
+        <div
+          style='text-align: center; margin: 30px 0; padding: 20px; background-color: #d4edda; border-radius: 8px;'
+        >
+          <p style='margin: 0; color: #155724; font-size: 16px;'>
+            <strong>🚀 ¡Estás listo para comenzar a usar el sistema!</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class='footer'>
+        <p style='margin: 0;'>🔐 Tu cuenta está lista y segura</p>
+        <p style='margin: 10px 0 0 0;'>Saludos cordiales,<br /><strong>Equipo de
+            Desarrollo</strong></p>
+      </div>
+    </div>
+  </body>
+</html>

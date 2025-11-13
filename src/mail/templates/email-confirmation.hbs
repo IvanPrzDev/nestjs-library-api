@@ -1,0 +1,139 @@
+<html lang='es'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Confirmar Dirección de Email</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 300;
+      }
+      .content {
+        padding: 40px 30px;
+        line-height: 1.8;
+        color: #333333;
+      }
+      .welcome-icon {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 60px;
+      }
+      .button-container {
+        text-align: center;
+        margin: 40px 0;
+      }
+      .action-button {
+        display: inline-block;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 15px 30px;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 16px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        transition: all 0.3s ease;
+      }
+      .link-fallback {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+        border-left: 4px solid #28a745;
+      }
+      .footer {
+        background-color: #f8f9fa;
+        padding: 30px;
+        text-align: center;
+        color: #6c757d;
+        font-size: 14px;
+      }
+      .divider {
+        height: 3px;
+        background: linear-gradient(90deg, #28a745, #20c997);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        <h1>🔐 Sistema de Usuarios</h1>
+      </div>
+      <div class='divider'></div>
+
+      <div class='content'>
+        <div class='welcome-icon'>📧</div>
+
+        <h2
+          style='text-align: center; color: #28a745; margin-bottom: 30px;'
+        >Confirma tu Dirección de Email</h2>
+
+        <p style='font-size: 16px;'>¡Hola <strong>{{firstName}}</strong>!</p>
+
+        <p>Gracias por registrarte en nuestro sistema. Para activar tu cuenta y
+          comenzar a usar todas las funcionalidades, necesitamos confirmar tu
+          dirección de email.</p>
+
+        <div
+          style='background-color: #d4edda; border: 1px solid #c3e6cb; padding: 20px; border-radius: 8px; margin: 30px 0;'
+        >
+          <p style='margin: 0; color: #155724; text-align: center;'><strong>🎯
+              Solo un clic y estarás listo</strong></p>
+        </div>
+
+        <div class='button-container'>
+          <a href='{{confirmationUrl}}' class='action-button'>
+            ✅ CONFIRMAR EMAIL
+          </a>
+        </div>
+
+        <div class='link-fallback'>
+          <p style='margin: 0; color: #6c757d; font-size: 14px;'><strong>💡
+              ¿Problemas con el botón?</strong></p>
+          <p style='margin: 10px 0 0 0; color: #6c757d; font-size: 14px;'>Copia
+            y pega este enlace en tu navegador:</p>
+          <p
+            style='word-break: break-all; color: #007bff; margin: 10px 0 0 0; font-family: monospace;'
+          >{{confirmationUrl}}</p>
+        </div>
+
+        <div
+          style='background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 20px; border-radius: 8px; margin: 30px 0;'
+        >
+          <p style='margin: 0; color: #856404;'><strong>⏰ Importante:</strong></p>
+          <p style='margin: 10px 0 0 0; color: #856404;'>Este enlace expirará en
+            24 horas por tu seguridad.</p>
+        </div>
+
+        <p style='color: #6c757d; font-size: 14px; text-align: center;'>Si no
+          creaste esta cuenta, puedes ignorar este email de forma segura.</p>
+      </div>
+
+      <div class='footer'>
+        <p style='margin: 0;'>🔒 Tu seguridad es nuestra prioridad</p>
+        <p style='margin: 10px 0 0 0;'>Saludos cordiales,<br /><strong>Equipo de
+            Desarrollo</strong></p>
+      </div>
+    </div>
+  </body>
+</html>

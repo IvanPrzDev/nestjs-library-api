@@ -2,11 +2,9 @@
 
 ## Crear Usuario Admin
 
-Este directorio contiene scripts administrativos completamente independientes del código principal.
+### create-admin-standalone.js
 
-### create-admin.ts
-
-Script para crear el usuario administrador por defecto. Completamente aislado y sin dependencias en el código de negocio.
+Script independiente para crear el usuario administrador por defecto. No requiere compilación de TypeScript ni dependencias del proyecto NestJS.
 
 #### Uso:
 
@@ -17,8 +15,8 @@ yarn create-admin
 # Con npm
 npm run create-admin
 
-# Directamente con ts-node
-ts-node scripts/create-admin.ts
+# Directamente con node
+node scripts/create-admin-standalone.js
 ```
 
 #### Variables de entorno requeridas:
@@ -28,31 +26,20 @@ ts-node scripts/create-admin.ts
 
 #### Características:
 
-- ✅ **Completamente independiente**: No depende de ningún service
-- ✅ **Script ejecutable**: Solo se ejecuta cuando lo necesitas
-- ✅ **Lógica aislada**: Toda la lógica administrativa separada del negocio
-- ✅ **Arquitectura limpia**: Separación clara entre scripts y código de aplicación
-- ✅ **Fácil mantenimiento**: Un solo lugar para lógica de administración
-- ✅ **Profesional**: Sigue principios de responsabilidad única
+- ✅ **Completamente independiente**: No depende del código NestJS
+- ✅ **Sin compilación**: Ejecuta directamente con Node.js
+- ✅ **Conexión directa**: Se conecta directamente a MongoDB
+- ✅ **Rápido**: No necesita cargar toda la aplicación
+- ✅ **Simple**: Archivo único sin dependencias complejas
 
 #### Ejemplo de salida:
 
 ```
-Initializing NestJS application...
-Getting UsersService...
-Creating admin user...
-Default admin user created: admin@example.com
-Admin user initialization completed successfully!
-Closing application...
+Admin creado: admin@example.com
 ```
 
 Si el usuario ya existe:
 
 ```
-Initializing NestJS application...
-Getting UsersService...
-Creating admin user...
-Admin user already exists: admin@example.com
-Admin user initialization completed successfully!
-Closing application...
+Admin ya existe: admin@example.com
 ```

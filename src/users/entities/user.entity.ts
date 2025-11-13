@@ -25,5 +25,8 @@ export class User extends Document {
 
   @Prop({ default: true })
   isActive: boolean;
+
+  @Prop()
+  emailConfirmationToken: string;
 }
 export const UserSchema = SchemaFactory.createForClass(User);

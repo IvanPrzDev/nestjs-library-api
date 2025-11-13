@@ -21,7 +21,7 @@ export class AccessInterceptor implements NestInterceptor {
         throw new ForbiddenException('Access denied');
       }
 
-      if (bodyData && typeof bodyData === 'object') {
+      if (bodyData) {
         const forbiddenFields = ['role', 'isActive', '_id'];
         const hasRestrictedFields = forbiddenFields.some((field) =>
           Object.prototype.hasOwnProperty.call(bodyData, field),

@@ -4,15 +4,20 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 
-import { User } from './entities/user.entity';
-import { CreateUserDto } from './dto/input/create-user.dto';
+import { User, UserRole } from './entities/user.entity';
+import { CreateUserDto, UpdateUserDto, RegisterDto } from './dto/input';
 import { UsersRepository } from './users.repository';
-import { UpdateUserDto } from './dto/input/update-user.dto';
+import { MailService } from 'src/mail/mail.service';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly mailService: MailService,
+  ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
     const hashedPassword: string = await bcrypt.hash(
@@ -26,7 +31,58 @@ export class UsersService {
     };
 
     const user: User = await this.usersRepository.createUser(userToCreate);
+
+    await this.mailService.sendWelcomeEmail({
+      email: user.email,
+      firstName: user.firstName,
+      password: createUserDto.password,
+    });
     return user;
+  }
+
+  async registerUser(registerDto: RegisterDto): Promise<User> {
+    const hashedPassword: string = await bcrypt.hash(registerDto.password, 10);
+    const confirmationToken = crypto.randomBytes(32).toString('hex');
+
+    const userToCreate = {
+      ...registerDto,
+      password: hashedPassword,
+      isActive: false,
+      emailConfirmationToken: confirmationToken,
+      role: UserRole.USER,
+    };
+
+    const user: User = await this.usersRepository.createUser(userToCreate);
+    const confirmationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/${confirmationToken}`;
+
+    await this.mailService.sendEmailConfirmation({
+      email: user.email,
+      firstName: user.firstName,
+      confirmationUrl: confirmationUrl,
+    });
+    return user;
+  }
+
+  async findUserByConfirmationToken(token: string): Promise<User> {
+    return this.usersRepository.findUserByConfirmationToken(token);
+  }
+
+  async confirmUserEmail(token: string): Promise<{ message: string }> {
+    const user: User =
+      await this.usersRepository.findUserByConfirmationToken(token);
+    if (!user) {
+      throw new NotFoundException(`User not found`);
+    }
+    if (user.isActive) {
+      throw new BadRequestException('Email is already confirmed');
+    }
+
+    await this.updateUser((user._id as Types.ObjectId).toHexString(), {
+      isActive: true,
+      emailConfirmationToken: null,
+    });
+
+    return { message: 'Email confirmed successfully' };
   }
 
   async findAllUsers(): Promise<User[]> {
@@ -46,6 +102,10 @@ export class UsersService {
   }
 
   async updateUser(id: string, updateData: UpdateUserDto): Promise<User> {
+    if (updateData.password) {
+      updateData.password = await bcrypt.hash(updateData.password, 10);
+    }
+
     const user: User = await this.usersRepository.updateUser(id, updateData);
     if (!user) throw new NotFoundException(`User with ID ${id} not found`);
     return user;
@@ -61,5 +121,45 @@ export class UsersService {
 
   async delete(id: string): Promise<void> {
     await this.usersRepository.deleteUser(id);
+  }
+
+  async requestDeactivation(userId: string): Promise<{ message: string }> {
+    const user: User = await this.findOneUser(userId);
+    if (!user.isActive)
+      throw new BadRequestException('Account is already deactivated');
+    if (!user) {
+      throw new NotFoundException(`User with ID ${user.id} not found`);
+    }
+
+    const deactivationToken = crypto.randomBytes(32).toString('hex');
+    await this.updateUser(userId, {
+      emailConfirmationToken: deactivationToken,
+    });
+
+    const deactivationUrl = `${process.env.EMAIL_CONFIRMATION_URL}-deactivation/${deactivationToken}`;
+    await this.mailService.sendAccountDeactivation({
+      email: user.email,
+      firstName: user.firstName,
+      confirmationUrl: deactivationUrl,
+    });
+    return { message: 'Deactivation email sent successfully' };
+  }
+
+  async confirmDeactivation(token: string): Promise<{ message: string }> {
+    const user: User =
+      await this.usersRepository.findUserByConfirmationToken(token);
+    if (!user) {
+      throw new NotFoundException(`Invalid deactivation token`);
+    }
+    if (!user.isActive) {
+      throw new BadRequestException('Account is already deactivated');
+    }
+
+    await this.updateUser((user._id as Types.ObjectId).toHexString(), {
+      isActive: false,
+      emailConfirmationToken: null,
+    });
+
+    return { message: 'Account deactivated successfully' };
   }
 }
