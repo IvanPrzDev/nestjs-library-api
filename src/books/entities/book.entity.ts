@@ -6,6 +6,7 @@ export enum BookGenre {
   NON_FICTION = 'non_fiction',
   MYSTERY = 'mystery',
   ROMANCE = 'romance',
+  DRAMA = 'drama',
   THRILLER = 'thriller',
   SCIENCE_FICTION = 'science_fiction',
   FANTASY = 'fantasy',

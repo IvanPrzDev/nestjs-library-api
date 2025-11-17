@@ -1,5 +1,5 @@
 import {
-  ConflictException,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -17,7 +17,7 @@ export class BooksService {
         createBookDto.isbn,
       );
       if (existingBook) {
-        throw new ConflictException('A book with this ISBN already exists.');
+        throw new BadRequestException('A book with this ISBN already exists.');
       }
     }
     return this.booksRepository.createBook(createBookDto);
@@ -42,14 +42,22 @@ export class BooksService {
         updateBookDto.isbn,
       );
       if (existingBook) {
-        throw new ConflictException('A book with this ISBN already exists.');
+        throw new BadRequestException('A book with this ISBN already exists.');
       }
     }
     return this.booksRepository.updateBook(id, updateBookDto);
   }
 
   async removeBook(id: string): Promise<Book> {
-    await this.findBookById(id);
+    const book: Book = await this.findBookById(id);
+
+    if (!book.id) {
+      throw new NotFoundException('Book not found.');
+    }
+    if (!book.isAvailable) {
+      throw new BadRequestException('Book is already unavailable.');
+    }
+
     return this.booksRepository.removeBook(id);
   }
 }

@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsEnum,
+  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
@@ -14,6 +15,7 @@ export class CreateBookDto {
     example: 'The Great Gatsby',
   })
   @IsString()
+  @IsNotEmpty()
   title: string;
 
   @ApiProperty({
@@ -21,6 +23,7 @@ export class CreateBookDto {
     example: 'F. Scott Fitzgerald',
   })
   @IsString()
+  @IsNotEmpty()
   author: string;
 
   @ApiProperty({
@@ -29,7 +32,7 @@ export class CreateBookDto {
   })
   @IsString()
   @IsOptional()
-  isbn: string;
+  isbn?: string;
 
   @ApiProperty({
     description: 'Year the book was published',

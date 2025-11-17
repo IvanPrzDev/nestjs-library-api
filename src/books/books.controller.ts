@@ -1,34 +1,76 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import {
+  ApiCreateBook,
+  ApiGetAllBooks,
+  ApiGetBook,
+  ApiUpdateBook,
+  ApiRemoveBook,
+} from '../common/decorators/api-responses';
 import { BooksService } from './books.service';
-import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+import { CreateBookDto, UpdateBookDto } from './dto/input';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
+import { UserRole } from '../users/entities/user.entity';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { AccessInterceptor } from '../common/interceptors/access-control.interceptor';
+import { BookResponseDto } from './dto/output/bookResponse.dto';
+import { plainToInstance } from 'class-transformer';
+import { Book } from './entities/book.entity';
 
+@ApiTags('books')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.ADMIN)
+@UseInterceptors(AccessInterceptor)
 @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
+  @ApiCreateBook()
   @Post()
-  create(@Body() createBookDto: CreateBookDto) {
-    return this.booksService.create(createBookDto);
+  async create(@Body() createBookDto: CreateBookDto): Promise<BookResponseDto> {
+    const book: Book = await this.booksService.createBook(createBookDto);
+    return plainToInstance(BookResponseDto, book);
   }
 
+  @ApiGetAllBooks()
   @Get()
-  findAll() {
-    return this.booksService.findAll();
+  async findAll(): Promise<BookResponseDto[]> {
+    const books: Book[] = await this.booksService.findAllBooks();
+    return books.map((book) => plainToInstance(BookResponseDto, book));
   }
 
+  @ApiGetBook()
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.booksService.findOne(+id);
+  async findOne(@Param('id') id: string): Promise<BookResponseDto> {
+    const book: Book = await this.booksService.findBookById(id);
+    return plainToInstance(BookResponseDto, book);
   }
 
+  @ApiUpdateBook()
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateBookDto: UpdateBookDto) {
-    return this.booksService.update(+id, updateBookDto);
+  async update(
+    @Param('id') id: string,
+    @Body() updateBookDto: UpdateBookDto,
+  ): Promise<BookResponseDto> {
+    const book: Book = await this.booksService.updateBook(id, updateBookDto);
+    return plainToInstance(BookResponseDto, book);
   }
 
+  @ApiRemoveBook()
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.booksService.remove(+id);
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.booksService.removeBook(id);
   }
 }
