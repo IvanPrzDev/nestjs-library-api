@@ -1,0 +1,77 @@
+import { Exclude, Expose } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { BookGenre } from 'src/books/entities/book.entity';
+
+@Exclude()
+export class BookResponseDto {
+  @ApiProperty({
+    description: 'Book unique mongo identifier',
+    example: '64f1a5c123456789abcdef01',
+  })
+  @Expose()
+  _id: string;
+
+  @ApiProperty({
+    description: 'Book title',
+    example: 'The Great Gatsby',
+  })
+  @Expose()
+  title: string;
+
+  @ApiProperty({
+    description: 'Book author',
+    example: 'F. Scott Fitzgerald',
+  })
+  @Expose()
+  author: string;
+
+  @ApiProperty({
+    description: 'Book ISBN',
+    example: '978-3-16-148410-0',
+  })
+  @Expose()
+  isbn: string;
+
+  @ApiProperty({
+    description: 'Book genre',
+    default: BookGenre.LITERATURE,
+    example: BookGenre.LITERATURE,
+  })
+  @Expose()
+  genre: BookGenre;
+
+  @ApiProperty({
+    description: 'Book published year',
+    example: 1925,
+  })
+  @Expose()
+  publishedYear: number;
+
+  @ApiProperty({
+    description: 'Book description',
+    example: 'A novel set in the Roaring Twenties...',
+  })
+  @Expose()
+  description: string;
+
+  @ApiProperty({
+    description: 'Book availability status',
+    example: true,
+  })
+  @Expose()
+  isAvailable: boolean;
+
+  @ApiProperty({
+    description: 'Date when book was created',
+    example: '2023-01-01T00:00:00.000Z',
+  })
+  @Expose()
+  createdAt: Date;
+
+  @ApiProperty({
+    description: 'Date when book was last updated',
+    example: '2023-01-01T00:00:00.000Z',
+  })
+  @Expose()
+  updatedAt: Date;
+}
