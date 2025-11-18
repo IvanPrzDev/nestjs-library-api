@@ -34,7 +34,7 @@ describe('Books E2E - Admin functionality', () => {
   describe('/books (POST) - Create book', () => {
     it('should create book successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/books')
+        .post('/admin/books')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           title: 'Test Book',
@@ -57,7 +57,7 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail with duplicate ISBN', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/books')
+        .post('/admin/books')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           title: 'Another Book',
@@ -73,7 +73,7 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail without required title field', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/books')
+        .post('/admin/books')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           author: 'Test Author',
@@ -87,7 +87,7 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail without authorization', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/books')
+        .post('/admin/books')
         .send({
           title: 'Unauthorized Book',
           author: 'Test Author',
@@ -99,7 +99,7 @@ describe('Books E2E - Admin functionality', () => {
   describe('/books (GET) - Get all books', () => {
     it('should get all books successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/books')
+        .get('/admin/books')
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -112,14 +112,14 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail without authorization', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/books')
+        .get('/admin/books')
         .expect(HttpStatus.UNAUTHORIZED);
     });
   });
   describe('/books/:id (GET) - Get book by ID', () => {
     it('should get book by ID successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get(`/books/${createdBookId}`)
+        .get(`/admin/books/${createdBookId}`)
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -131,7 +131,7 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail with invalid ID format', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/books/invalid-id-123')
+        .get('/admin/books/invalid-id-123')
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
@@ -142,7 +142,7 @@ describe('Books E2E - Admin functionality', () => {
 
     it('should fail with non-existent ID', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/books/507f1f77bcf86cd799439011')
+        .get('/admin/books/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.NOT_FOUND)
         .expect((res) => {
@@ -153,7 +153,7 @@ describe('Books E2E - Admin functionality', () => {
     describe('/books/:id (PATCH) - Update book', () => {
       it('should update book successfully', () => {
         return request(app.getHttpServer() as import('http').Server)
-          .patch(`/books/${createdBookId}`)
+          .patch(`/admin/books/${createdBookId}`)
           .set('Authorization', `Bearer ${adminToken}`)
           .send({
             title: 'Updated Test Book',
@@ -172,7 +172,7 @@ describe('Books E2E - Admin functionality', () => {
         const response = await request(
           app.getHttpServer() as import('http').Server,
         )
-          .post('/books')
+          .post('/admin/books')
           .set('Authorization', `Bearer ${adminToken}`)
           .send({
             title: 'Second Book',
@@ -182,7 +182,7 @@ describe('Books E2E - Admin functionality', () => {
         const secondBookId = response.body._id;
 
         return request(app.getHttpServer() as import('http').Server)
-          .patch(`/books/${secondBookId}`)
+          .patch(`/admin/books/${secondBookId}`)
           .set('Authorization', `Bearer ${adminToken}`)
           .send({
             isbn: '978-3-16-148410-0',
@@ -196,14 +196,14 @@ describe('Books E2E - Admin functionality', () => {
       describe('/books/:id (DELETE) - Remove book', () => {
         it('should remove book successfully', () => {
           return request(app.getHttpServer() as import('http').Server)
-            .delete(`/books/${createdBookId}`)
+            .delete(`/admin/books/${createdBookId}`)
             .set('Authorization', `Bearer ${adminToken}`)
             .expect(HttpStatus.NO_CONTENT);
         });
 
         it('should fail when trying to remove already deleted book', () => {
           return request(app.getHttpServer() as import('http').Server)
-            .delete(`/books/${createdBookId}`)
+            .delete(`/admin/books/${createdBookId}`)
             .set('Authorization', `Bearer ${adminToken}`)
             .expect(HttpStatus.NOT_FOUND)
             .expect((res) => {
@@ -214,7 +214,7 @@ describe('Books E2E - Admin functionality', () => {
 
         it('should fail with invalid ID format', () => {
           return request(app.getHttpServer() as import('http').Server)
-            .delete('/books/invalid-id-123')
+            .delete('/admin/books/invalid-id-123')
             .set('Authorization', `Bearer ${adminToken}`)
             .expect(HttpStatus.BAD_REQUEST);
         });

@@ -17,26 +17,26 @@ import {
   ApiGetBook,
   ApiUpdateBook,
   ApiRemoveBook,
-} from '../common/decorators/api-responses';
-import { BooksService } from './books.service';
-import { CreateBookDto, UpdateBookDto } from './dto/input';
+} from '../../common/decorators/api-responses';
+import { BooksService } from '../books.service';
+import { CreateBookDto, UpdateBookDto } from '../dto/input';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guards';
-import { UserRole } from '../users/entities/user.entity';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { AccessInterceptor } from '../common/interceptors/access-control.interceptor';
-import { BookResponseDto } from './dto/output/bookResponse.dto';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guards';
+import { UserRole } from '../../users/entities/user.entity';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { AccessInterceptor } from '../../common/interceptors/access-control.interceptor';
+import { BookResponseDto } from '../dto/output/bookResponse.dto';
 import { plainToInstance } from 'class-transformer';
-import { Book } from './entities/book.entity';
+import { Book } from '../entities/book.entity';
 
 @ApiTags('books')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
 @UseInterceptors(AccessInterceptor)
-@Controller('books')
-export class BooksController {
+@Controller('admin/books')
+export class AdminBooksController {
   constructor(private readonly booksService: BooksService) {}
 
   @ApiCreateBook()
