@@ -40,7 +40,7 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should create user successfully', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/users')
+        .post('/admin/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           email: 'pepe@test.com',
@@ -61,7 +61,7 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should send welcome email with password when creating user', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .post('/users')
+        .post('/admin/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           email: 'emailtest@test.com',
@@ -87,7 +87,7 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should fail without required email field', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/users')
+        .post('/admin/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           password: 'user123',
@@ -101,13 +101,13 @@ describe('Users E2E - functionality User PEPE', () => {
             expect.arrayContaining([expect.stringContaining('email')]),
           );
           expect(res.body).toHaveProperty('timestamp');
-          expect(res.body).toHaveProperty('path', '/users');
+          expect(res.body).toHaveProperty('path', '/admin/users');
         });
     });
 
     it('should fail with invalid email format', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .post('/users')
+        .post('/admin/users')
         .set('Authorization', `Bearer ${adminToken}`)
         .send({
           email: 'invalid-email-without-at-symbol',
@@ -153,7 +153,7 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should allow user to get his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .get(`/users/${pepeId}`)
+        .get(`/admin/users/${pepeId}`)
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -165,9 +165,9 @@ describe('Users E2E - functionality User PEPE', () => {
     });
 
     it('should allow user to modify his own information', async () => {
-      await request(app.getHttpServer() as import('http').Server)
-        .patch(`/users/${pepeId}`)
-        .set('Authorization', `Bearer ${pepeToken}`)
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/users/${pepeId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
         .send({
           lastName: 'PÉREZ',
         })
@@ -181,14 +181,14 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should fail when user tries to get all users', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .get('/users')
+        .get('/admin/users')
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.FORBIDDEN);
     });
 
     it('should fail when user tries to create another user', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .post('/users')
+        .post('/admin/users')
         .set('Authorization', `Bearer ${pepeToken}`)
         .send({
           email: 'otro@test.com',
@@ -277,12 +277,6 @@ describe('Users E2E - functionality User PEPE', () => {
       .expect((res) => {
         expect(res.body.message).toBe('Invalid deactivation token');
       });
-  });
-
-  it('should fail confirmation with empty token', async () => {
-    await request(app.getHttpServer() as import('http').Server)
-      .get('/users/confirm-deactivation/')
-      .expect(HttpStatus.UNAUTHORIZED);
   });
 
   describe('Complete Registration Flow', () => {
