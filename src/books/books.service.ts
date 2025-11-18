@@ -1,11 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateBookDto, UpdateBookDto } from './dto/input';
 import { BooksRepository } from './books.repository';
 import { Book } from './entities/book.entity';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class BooksService {
@@ -17,7 +19,7 @@ export class BooksService {
         createBookDto.isbn,
       );
       if (existingBook) {
-        throw new BadRequestException('A book with this ISBN already exists.');
+        throw new ConflictException('A book with this ISBN already exists.');
       }
     }
     return this.booksRepository.createBook(createBookDto);
@@ -28,6 +30,9 @@ export class BooksService {
   }
 
   async findBookById(id: string): Promise<Book> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid ID format.');
+    }
     const book = await this.booksRepository.findBookById(id);
     if (!book) {
       throw new NotFoundException('Book not found.');
@@ -36,28 +41,20 @@ export class BooksService {
   }
 
   async updateBook(id: string, updateBookDto: UpdateBookDto): Promise<Book> {
-    const book = await this.booksRepository.findBookById(id);
+    const book = await this.findBookById(id);
     if (updateBookDto.isbn && updateBookDto.isbn !== book.isbn) {
       const existingBook = await this.booksRepository.findBookByIsbn(
         updateBookDto.isbn,
       );
       if (existingBook) {
-        throw new BadRequestException('A book with this ISBN already exists.');
+        throw new ConflictException('A book with this ISBN already exists.');
       }
     }
     return this.booksRepository.updateBook(id, updateBookDto);
   }
 
-  async removeBook(id: string): Promise<Book> {
-    const book: Book = await this.findBookById(id);
-
-    if (!book.id) {
-      throw new NotFoundException('Book not found.');
-    }
-    if (!book.isAvailable) {
-      throw new BadRequestException('Book is already unavailable.');
-    }
-
-    return this.booksRepository.removeBook(id);
+  async removeBook(id: string): Promise<void> {
+    await this.findBookById(id);
+    return this.booksRepository.deleteBook(id);
   }
 }

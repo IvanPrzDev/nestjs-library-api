@@ -1,11 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsEnum,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { BookGenre } from 'src/books/entities/book.entity';
 
 export class UpdateBookDto {
@@ -57,13 +51,4 @@ export class UpdateBookDto {
   @IsOptional()
   @IsString()
   description?: string;
-
-  @ApiPropertyOptional({
-    description: 'Availability of the book',
-    example: true,
-    default: true,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isAvailable?: boolean;
 }

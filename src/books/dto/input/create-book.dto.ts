@@ -1,6 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsNumber,
@@ -26,7 +25,7 @@ export class CreateBookDto {
   @IsNotEmpty()
   author: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'ISBN number of the book',
     example: '978-0743273565',
   })
@@ -34,7 +33,7 @@ export class CreateBookDto {
   @IsOptional()
   isbn?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Year the book was published',
     example: 1925,
   })
@@ -42,7 +41,7 @@ export class CreateBookDto {
   @IsOptional()
   publishedYear?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Genre of the book',
     enum: BookGenre,
     default: BookGenre.FICTION,
@@ -52,7 +51,7 @@ export class CreateBookDto {
   @IsOptional()
   genre?: BookGenre;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'Description of the book',
     example:
       'A novel set in the Jazz Age that tells the story of Jay Gatsby and his unrequited love for Daisy Buchanan.',
@@ -60,13 +59,4 @@ export class CreateBookDto {
   @IsString()
   @IsOptional()
   description?: string;
-
-  @ApiProperty({
-    description: 'Availability status of the book',
-    default: true,
-    example: true,
-  })
-  @IsOptional()
-  @IsBoolean()
-  isAvailable?: boolean;
 }

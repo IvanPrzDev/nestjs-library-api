@@ -55,13 +55,6 @@ export class BookResponseDto {
   description: string;
 
   @ApiProperty({
-    description: 'Book availability status',
-    example: true,
-  })
-  @Expose()
-  isAvailable: boolean;
-
-  @ApiProperty({
     description: 'Date when book was created',
     example: '2023-01-01T00:00:00.000Z',
   })

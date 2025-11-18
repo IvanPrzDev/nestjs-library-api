@@ -30,12 +30,12 @@ export class BooksRepository {
       .findByIdAndUpdate(id, updateData, { new: true })
       .exec();
   }
-
-  async removeBook(id: string): Promise<Book> {
-    return this.bookModel
-      .findByIdAndUpdate(id, { isAvailable: false }, { new: true })
-      .exec();
-  }
+  // soft deleteBook
+  // async removeBook(id: string): Promise<Book> {
+  //   return this.bookModel
+  //     .findByIdAndUpdate(id, { isAvailable: false }, { new: true })
+  //     .exec();
+  // }
 
   async deleteBook(id: string): Promise<void> {
     await this.bookModel.findByIdAndDelete(id).exec();

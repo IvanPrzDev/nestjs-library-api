@@ -42,9 +42,6 @@ export class Book extends Document {
 
   @Prop()
   description: string;
-
-  @Prop({ default: true })
-  isAvailable: boolean;
 }
 
 export const BookSchema = SchemaFactory.createForClass(Book);

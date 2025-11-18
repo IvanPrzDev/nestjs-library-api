@@ -7,7 +7,7 @@
 ## Description
 
 **WIP**
-A REST API for library management built with NestJS. This project provides user authentication, role-based access control, complete CRUD operations, email notifications with HTML templates, and user self-management features.
+A REST API for library management built with NestJS. This project provides user authentication, role-based access control, complete CRUD operations for books and users, email notifications with HTML templates, and comprehensive book management features.
 
 **Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Handlebars, Nodemailer
 
@@ -18,6 +18,9 @@ A REST API for library management built with NestJS. This project provides user 
 - Role-based access control (Admin/User)
 - Password reset with email notifications
 - User self-deactivation
+- Complete book management system (CRUD operations)
+- Book ISBN validation and duplicate prevention
+- Admin-only book management endpoints
 - HTML email templates with Handlebars
 - Comprehensive E2E test coverage
 - API documentation with Swagger
@@ -107,6 +110,7 @@ yarn test:cov     # Run tests with coverage report
 # Individual test files
 yarn test:e2e test/users.e2e-spec.ts
 yarn test:e2e test/auth.e2e-spec.ts
+yarn test:e2e test/books.e2e-spec.ts
 ```
 
 ## Project Structure
@@ -117,6 +121,7 @@ src/
 ├── main.ts              # Application entry point
 ├── users/               # User management module
 ├── auth/                # Authentication module
+├── books/               # Book management module (Admin CRUD)
 ├── mail/                # Email service with HTML templates
 │   └── templates/       # Handlebars email templates
 └── common/              # Shared utilities and guards

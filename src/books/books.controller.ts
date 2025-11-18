@@ -8,6 +8,8 @@ import {
   Delete,
   UseGuards,
   UseInterceptors,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import {
   ApiCreateBook,
@@ -68,6 +70,7 @@ export class BooksController {
     return plainToInstance(BookResponseDto, book);
   }
 
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiRemoveBook()
   @Delete(':id')
   async remove(@Param('id') id: string): Promise<void> {
