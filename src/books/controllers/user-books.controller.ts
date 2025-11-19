@@ -17,7 +17,7 @@ import {
 @ApiBearerAuth('JWT-auth')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.USER)
-@Controller('users/books')
+@Controller('books')
 export class UserBooksController {
   constructor(private readonly booksService: BooksService) {}
 

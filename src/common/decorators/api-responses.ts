@@ -261,8 +261,7 @@ export const ApiGetAllBooks = () =>
   applyDecorators(
     ApiOperation({
       summary: 'Get all books',
-      description:
-        'Retrieves a list of all books in the system. Only admins can access this endpoint.',
+      description: 'Retrieves a list of all books in the system.',
     }),
     ApiOkResponse({
       description: 'List of all books retrieved successfully.',
