@@ -242,7 +242,6 @@ describe('Books E2E - User functionality', () => {
 
     const adminToken = await setupTestAuth(app, usersService);
 
-    // Create a normal user for testing
     await request(app.getHttpServer() as import('http').Server)
       .post('/admin/users')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -284,10 +283,10 @@ describe('Books E2E - User functionality', () => {
     await cleanupTest(app, connection);
   }, 15000);
 
-  describe('/users/books (GET) - Get all books as user', () => {
+  describe('/books (GET) - Get all books as user', () => {
     it('should get all books successfully with user token', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/users/books')
+        .get('/books')
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -301,7 +300,7 @@ describe('Books E2E - User functionality', () => {
 
     it('should fail without authorization', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/users/books')
+        .get('/books')
         .expect(HttpStatus.UNAUTHORIZED);
     });
 
@@ -313,10 +312,10 @@ describe('Books E2E - User functionality', () => {
     });
   });
 
-  describe('/users/books/:id (GET) - Get book by ID as user', () => {
+  describe('/books/:id (GET) - Get book by ID as user', () => {
     it('should get book by ID successfully with user token', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get(`/users/books/${testBookId}`)
+        .get(`/books/${testBookId}`)
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -329,7 +328,7 @@ describe('Books E2E - User functionality', () => {
 
     it('should fail with invalid ID format', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/users/books/invalid-id-123')
+        .get('/books/invalid-id-123')
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
@@ -340,7 +339,7 @@ describe('Books E2E - User functionality', () => {
 
     it('should fail with non-existent ID', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get('/users/books/507f1f77bcf86cd799439011')
+        .get('/books/507f1f77bcf86cd799439011')
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.NOT_FOUND)
         .expect((res) => {
@@ -351,7 +350,7 @@ describe('Books E2E - User functionality', () => {
 
     it('should fail without authorization', () => {
       return request(app.getHttpServer() as import('http').Server)
-        .get(`/users/books/${testBookId}`)
+        .get(`/books/${testBookId}`)
         .expect(HttpStatus.UNAUTHORIZED);
     });
 
