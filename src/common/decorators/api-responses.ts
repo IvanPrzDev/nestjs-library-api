@@ -336,13 +336,11 @@ export const ApiUpdateBook = () =>
 export const ApiRemoveBook = () =>
   applyDecorators(
     ApiOperation({
-      summary: 'Remove book (soft delete)',
-      description:
-        'Marks a book as unavailable (soft delete). Only admins can remove books.',
+      summary: 'Remove book (hard delete)',
+      description: 'Only admins can remove books.',
     }),
-    ApiOkResponse({
+    ApiNoContentResponse({
       description: 'Book removed successfully.',
-      type: BookResponseDto,
     }),
     ApiNotFoundResponse({
       description: 'Book not found',
