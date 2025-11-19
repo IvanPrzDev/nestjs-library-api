@@ -222,3 +222,174 @@ describe('Books E2E - Admin functionality', () => {
     });
   });
 });
+
+describe('Books E2E - User functionality', () => {
+  let app: INestApplication;
+  let userToken: string;
+  let connection: Connection;
+  let usersService: UsersService;
+  let testBookId: string;
+
+  beforeAll(async () => {
+    const { app: testApp, connection: testConnection } = await setupTestApp([
+      BooksModule,
+      UsersModule,
+      AuthModule,
+    ]);
+    app = testApp;
+    connection = testConnection;
+    usersService = app.get<UsersService>(UsersService);
+
+    const adminToken = await setupTestAuth(app, usersService);
+
+    // Create a normal user for testing
+    await request(app.getHttpServer() as import('http').Server)
+      .post('/admin/users')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        email: 'testuser@test.com',
+        password: 'user123',
+        firstName: 'Test',
+        lastName: 'User',
+        role: 'user',
+      });
+
+    const userLoginResponse = await request(
+      app.getHttpServer() as import('http').Server,
+    )
+      .post('/auth/login')
+      .send({
+        email: 'testuser@test.com',
+        password: 'user123',
+      });
+    userToken = userLoginResponse.body.accessToken;
+
+    const bookResponse = await request(
+      app.getHttpServer() as import('http').Server,
+    )
+      .post('/admin/books')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        title: 'User Test Book',
+        author: 'Test Author',
+        isbn: '978-1-11-111111-1',
+        publishedYear: 2024,
+        description: 'A book for user reading tests',
+        genre: 'fiction',
+      });
+    testBookId = bookResponse.body._id;
+  }, 30000);
+
+  afterAll(async () => {
+    await cleanupTest(app, connection);
+  }, 15000);
+
+  describe('/users/books (GET) - Get all books as user', () => {
+    it('should get all books successfully with user token', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/users/books')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(Array.isArray(res.body)).toBe(true);
+          expect(res.body.length).toBeGreaterThan(0);
+          expect(res.body[0]).toHaveProperty('title');
+          expect(res.body[0]).toHaveProperty('author');
+          expect(res.body[0]).toHaveProperty('genre');
+        });
+    });
+
+    it('should fail without authorization', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/users/books')
+        .expect(HttpStatus.UNAUTHORIZED);
+    });
+
+    it('should fail with user trying to access admin endpoint', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/admin/books')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.FORBIDDEN);
+    });
+  });
+
+  describe('/users/books/:id (GET) - Get book by ID as user', () => {
+    it('should get book by ID successfully with user token', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/users/books/${testBookId}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body._id).toBe(testBookId);
+          expect(res.body.title).toBe('User Test Book');
+          expect(res.body.author).toBe('Test Author');
+          expect(res.body.genre).toBe('fiction');
+        });
+    });
+
+    it('should fail with invalid ID format', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/users/books/invalid-id-123')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.statusCode).toBe(HttpStatus.BAD_REQUEST);
+          expect(res.body.message).toContain('Invalid ID format');
+        });
+    });
+
+    it('should fail with non-existent ID', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/users/books/507f1f77bcf86cd799439011')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.statusCode).toBe(HttpStatus.NOT_FOUND);
+          expect(res.body.message).toContain('Book not found');
+        });
+    });
+
+    it('should fail without authorization', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/users/books/${testBookId}`)
+        .expect(HttpStatus.UNAUTHORIZED);
+    });
+
+    it('should fail with user trying to access admin endpoint', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/admin/books/${testBookId}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.FORBIDDEN);
+    });
+  });
+
+  describe('User should not have access to admin book endpoints', () => {
+    it('should fail when user tries to create book', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/admin/books')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          title: 'Unauthorized Book',
+          author: 'Test Author',
+        })
+        .expect(HttpStatus.FORBIDDEN);
+    });
+
+    it('should fail when user tries to update book', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/books/${testBookId}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          title: 'Updated Title',
+        })
+        .expect(HttpStatus.FORBIDDEN);
+    });
+
+    it('should fail when user tries to delete book', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .delete(`/admin/books/${testBookId}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.FORBIDDEN);
+    });
+  });
+});

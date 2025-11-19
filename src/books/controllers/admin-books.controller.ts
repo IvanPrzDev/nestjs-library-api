@@ -30,8 +30,8 @@ import { BookResponseDto } from '../dto/output/bookResponse.dto';
 import { plainToInstance } from 'class-transformer';
 import { Book } from '../entities/book.entity';
 
-@ApiTags('books')
-@ApiBearerAuth()
+@ApiTags('admin-books')
+@ApiBearerAuth('JWT-auth')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
 @UseInterceptors(AccessInterceptor)
