@@ -153,7 +153,7 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should allow user to get his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .get(`/admin/users/${pepeId}`)
+        .get(`/users/${pepeId}`)
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
@@ -166,8 +166,8 @@ describe('Users E2E - functionality User PEPE', () => {
 
     it('should allow user to modify his own information', async () => {
       return request(app.getHttpServer() as import('http').Server)
-        .patch(`/admin/users/${pepeId}`)
-        .set('Authorization', `Bearer ${adminToken}`)
+        .patch(`/users/${pepeId}`)
+        .set('Authorization', `Bearer ${pepeToken}`)
         .send({
           lastName: 'PÉREZ',
         })

@@ -32,13 +32,14 @@ import {
 
 @ApiTags('admin-users')
 @ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.ADMIN)
 @Controller('admin/users')
 export class AdminUsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
   @ApiCreateUser()
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
     const user: User = await this.usersService.createUser(createUserDto);
@@ -46,8 +47,6 @@ export class AdminUsersController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
   @ApiGetAllUsers()
   async findAll(): Promise<UserResponseDto[]> {
     const users: User[] = await this.usersService.findAllUsers();
@@ -55,8 +54,6 @@ export class AdminUsersController {
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
   @ApiGetUser()
   async findOne(@Param('id') id: string): Promise<UserResponseDto> {
@@ -65,8 +62,6 @@ export class AdminUsersController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.USER)
   @UseInterceptors(AccessInterceptor)
   @ApiUpdateUser()
   async update(
@@ -79,7 +74,6 @@ export class AdminUsersController {
 
   @Delete(':id')
   @HttpCode(204)
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
   @ApiRemoveUser()
   async remove(@Param('id') id: string): Promise<void> {
