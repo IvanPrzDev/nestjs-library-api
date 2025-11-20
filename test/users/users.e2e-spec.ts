@@ -128,8 +128,6 @@ describe('Users E2E - functionality User PEPE', () => {
   });
 
   describe('/users - Authorization tests with user', () => {
-    let pepeId: string;
-
     it('should login as user and get user bearer token', async () => {
       const pepeLoginResponse = await request(
         app.getHttpServer() as import('http').Server,
@@ -143,30 +141,25 @@ describe('Users E2E - functionality User PEPE', () => {
 
       pepeToken = pepeLoginResponse.body.accessToken;
 
-      const usersService = app.get<UsersService>(UsersService);
-      const pepeUser = await usersService.findUserByEmail('pepe@test.com');
-      pepeId = (pepeUser._id as any).toHexString();
-
       expect(pepeToken).toBeDefined();
-      expect(pepeId).toBeDefined();
     });
 
     it('should allow user to get his own information', async () => {
       await request(app.getHttpServer() as import('http').Server)
-        .get(`/users/${pepeId}`)
+        .get('/users')
         .set('Authorization', `Bearer ${pepeToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
           expect(res.body.email).toBe('pepe@test.com');
           expect(res.body.firstName).toBe('PEPE');
           expect(res.body.lastName).toBe('GARCÍA');
-          expect(res.body._id).toBe(pepeId);
+          expect(res.body._id).toBeDefined();
         });
     });
 
     it('should allow user to modify his own information', async () => {
       return request(app.getHttpServer() as import('http').Server)
-        .patch(`/users/${pepeId}`)
+        .patch('/users')
         .set('Authorization', `Bearer ${pepeToken}`)
         .send({
           lastName: 'PÉREZ',

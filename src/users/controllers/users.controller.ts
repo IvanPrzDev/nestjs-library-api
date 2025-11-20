@@ -35,16 +35,15 @@ export class UsersController {
     return plainToInstance(UserResponseDto, user.toObject());
   }
 
-  @Get(':id')
+  @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @UseInterceptors(AccessInterceptor)
   @ApiGetUser()
   async findOne(@ParamIdUser() id: string): Promise<UserResponseDto> {
     const user: User = await this.usersService.findOneUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
   }
 
-  @Patch(':id')
+  @Patch()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @UseInterceptors(AccessInterceptor)
   @ApiUpdateUser()
