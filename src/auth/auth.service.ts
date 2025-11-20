@@ -13,6 +13,7 @@ import { generateRandomPassword } from '../common/utils/password.utils';
 
 import { UsersService } from '../users/users.service';
 import { MailService } from 'src/mail/mail.service';
+import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -25,7 +26,7 @@ export class AuthService {
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {
     const { email, password } = loginDto;
 
-    const user = await this.usersService.findUserByEmail(email);
+    const user: User = await this.usersService.findUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -34,7 +35,7 @@ export class AuthService {
       throw new ForbiddenException('Account is deactivated');
     }
 
-    const validPass = await bcrypt.compare(password, user.password);
+    const validPass: boolean = await bcrypt.compare(password, user.password);
     if (!validPass) {
       throw new UnauthorizedException('Invalid credentials');
     }
