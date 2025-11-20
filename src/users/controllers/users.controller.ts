@@ -21,6 +21,7 @@ import { GetUser } from '../../auth/decorators/get-user.decorator';
 import { Types } from 'mongoose';
 import { ApiGetUser, ApiUpdateUser } from 'src/common/decorators/api-responses';
 import { AccessInterceptor } from 'src/common/interceptors/access-control.interceptor';
+import { ParamIdUser } from '../../common/decorators/param-id-user.decorator';
 
 @ApiTags('users')
 @Roles(UserRole.USER)
@@ -38,7 +39,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @UseInterceptors(AccessInterceptor)
   @ApiGetUser()
-  async findOne(@Param('id') id: string): Promise<UserResponseDto> {
+  async findOne(@ParamIdUser() id: string): Promise<UserResponseDto> {
     const user: User = await this.usersService.findOneUser(id);
     return plainToInstance(UserResponseDto, user.toObject());
   }
@@ -48,7 +49,7 @@ export class UsersController {
   @UseInterceptors(AccessInterceptor)
   @ApiUpdateUser()
   async update(
-    @Param('id') id: string,
+    @ParamIdUser() id: string,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<UserResponseDto> {
     const user: User = await this.usersService.updateUser(id, updateUserDto);
