@@ -10,5 +10,6 @@ import { BooksRepository } from './books.repository';
   imports: [MongooseModule.forFeature([{ name: 'Book', schema: BookSchema }])],
   controllers: [AdminBooksController, UserBooksController],
   providers: [BooksService, BooksRepository],
+  exports: [BooksService, BooksRepository],
 })
 export class BooksModule {}

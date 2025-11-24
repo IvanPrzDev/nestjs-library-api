@@ -7,11 +7,13 @@ import { ReservationsRepository } from './reservations.repository';
 import { CreateReservationDto, UpdateReservationDto } from './dto/input';
 import { Reservation } from './entities/reservation.entity';
 import { Types } from 'mongoose';
+import { BooksService } from 'src/books/books.service';
 
 @Injectable()
 export class ReservationsService {
   constructor(
     private readonly reservationsRepository: ReservationsRepository,
+    private readonly booksService: BooksService,
   ) {}
 
   async createReservation(
@@ -47,7 +49,46 @@ export class ReservationsService {
     if (!Types.ObjectId.isValid(bookId)) {
       throw new BadRequestException('Invalid book ID format.');
     }
+    await this.booksService.findBookById(bookId);
     return this.reservationsRepository.findReservationsByBookId(bookId);
+  }
+
+  async findReservationByIdAndUserId(
+    id: string,
+    userId: string,
+  ): Promise<Reservation> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid ID format.');
+    }
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
+    const reservation =
+      await this.reservationsRepository.findReservationByIdAndUserId(
+        id,
+        userId,
+      );
+    if (!reservation) {
+      throw new NotFoundException('Reservation not found.');
+    }
+    return reservation;
+  }
+
+  async findReservationsByBookIdAndUserId(
+    bookId: string,
+    userId: string,
+  ): Promise<Reservation[]> {
+    if (!Types.ObjectId.isValid(bookId)) {
+      throw new BadRequestException('Invalid book ID format.');
+    }
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
+    await this.booksService.findBookById(bookId);
+    return this.reservationsRepository.findReservationsByBookIdAndUserId(
+      bookId,
+      userId,
+    );
   }
 
   async updateReservation(

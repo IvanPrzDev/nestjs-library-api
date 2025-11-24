@@ -35,6 +35,20 @@ export class ReservationsRepository {
     return this.reservationModel.find({ bookId }).exec();
   }
 
+  async findReservationByIdAndUserId(
+    id: string,
+    userId: string,
+  ): Promise<Reservation> {
+    return this.reservationModel.findOne({ _id: id, userId }).exec();
+  }
+
+  async findReservationsByBookIdAndUserId(
+    bookId: string,
+    userId: string,
+  ): Promise<Reservation[]> {
+    return this.reservationModel.find({ bookId, userId }).exec();
+  }
+
   async updateReservation(
     id: string,
     updateData: UpdateReservationDto,

@@ -516,3 +516,78 @@ export const ApiRemoveReservation = () =>
     }),
     ApiCommonResponses(),
   );
+
+export const ApiGetAllUserReservations = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get all reservations for authenticated user',
+      description:
+        'Retrieves all reservations for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetUserReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get specific reservation for authenticated user',
+      description:
+        'Retrieves a specific reservation by ID for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User reservation retrieved successfully.',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid reservation ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid ID format.' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found.' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetUserReservationsByBook = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get reservations by book for authenticated user',
+      description:
+        'Retrieves all reservations for a specific book for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User book reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid book ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid book ID format.' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );

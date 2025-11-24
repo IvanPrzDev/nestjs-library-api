@@ -22,8 +22,10 @@ A REST API for library management built with NestJS. This project provides user 
 - Book ISBN validation and duplicate prevention
 - Admin-only book management endpoints
 - User book browsing by id and list endpoints
-- Reservation management system for administrators
+- Reservation management system for administrators and users
 - Book reservation CRUD operations with user and book filtering
+- User reservation access with security validation
+- User-specific reservation endpoints with role-based access
 - HTML email templates with Handlebars
 - Comprehensive E2E test coverage
 - API documentation with Swagger
@@ -114,6 +116,7 @@ yarn test:cov     # Run tests with coverage report
 yarn test:e2e test/users.e2e-spec.ts
 yarn test:e2e test/auth.e2e-spec.ts
 yarn test:e2e test/books.e2e-spec.ts
+yarn test:e2e test/reservations.e2e-spec.ts
 ```
 
 ## Project Structure
@@ -128,7 +131,7 @@ src/
 │   ├── controllers/     # Admin book CRUD and user book browsing
 │   └── ...             # Book entities, services, DTOs
 ├── reservations/        # Reservation management module
-│   ├── controllers/     # Admin reservation management
+│   ├── controllers/     # Admin reservation management and user reservations
 │   └── ...             # Reservation entities, services, DTOs
 ├── mail/                # Email service with HTML templates
 │   └── templates/       # Handlebars email templates
