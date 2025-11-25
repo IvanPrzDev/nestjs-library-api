@@ -12,6 +12,7 @@ import {
 import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 import { AuthResponseDto } from '../../auth/dto/output/auth-response.dto';
 import { BookResponseDto } from '../../books/dto/output/bookResponse.dto';
+import { ReservationResponseDto } from '../../reservations/dto/output/reservationResponse.dto';
 
 const commonErrorSchema = {
   type: 'object',
@@ -350,6 +351,241 @@ export const ApiRemoveBook = () =>
           ...commonErrorSchema.properties,
           statusCode: { type: 'number', example: 404 },
           message: { type: 'string', example: 'Book not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetAllReservations = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get all reservations',
+      description:
+        'Retrieves a list of all reservations in the system. Only admins can access this endpoint.',
+    }),
+    ApiOkResponse({
+      description: 'List of all reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetReservationById = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get reservation by ID',
+      description:
+        'Retrieves a specific reservation by ID. Only admins can access this endpoint.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation retrieved successfully.',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid reservation ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid ID format' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetReservationsByUserId = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get reservations by user ID',
+      description:
+        'Retrieves all reservations for a specific user. Only admins can access this endpoint.',
+    }),
+    ApiOkResponse({
+      description: 'User reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid user ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid user ID format' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetReservationsByBookId = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get reservations by book ID',
+      description:
+        'Retrieves all reservations for a specific book. Only admins can access this endpoint.',
+    }),
+    ApiOkResponse({
+      description: 'Book reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid book ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid book ID format' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiUpdateReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Update reservation',
+      description:
+        'Updates reservation information. Only admins can update reservations.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation updated successfully.',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Validation error or invalid ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid ID format' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiRemoveReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Remove reservation',
+      description:
+        'Deletes a reservation from the system. Only admins can remove reservations.',
+    }),
+    ApiNoContentResponse({
+      description: 'Reservation removed successfully.',
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetAllUserReservations = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get all reservations for authenticated user',
+      description:
+        'Retrieves all reservations for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetUserReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get specific reservation for authenticated user',
+      description:
+        'Retrieves a specific reservation by ID for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User reservation retrieved successfully.',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid reservation ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid ID format.' },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found.' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiGetUserReservationsByBook = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Get reservations by book for authenticated user',
+      description:
+        'Retrieves all reservations for a specific book for the authenticated user. Users can only access their own reservations.',
+    }),
+    ApiOkResponse({
+      description: 'User book reservations retrieved successfully.',
+      type: [ReservationResponseDto],
+    }),
+    ApiBadRequestResponse({
+      description: 'Invalid book ID format',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: { type: 'string', example: 'Invalid book ID format.' },
         },
       },
     }),
