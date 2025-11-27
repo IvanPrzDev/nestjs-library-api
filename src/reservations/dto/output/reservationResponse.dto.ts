@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude, Expose } from 'class-transformer';
+import { ReservationStatus } from 'src/reservations/entities/reservation.entity';
 
 @Exclude()
 export class ReservationResponseDto {
@@ -37,6 +38,14 @@ export class ReservationResponseDto {
   })
   @Expose()
   endDate: Date;
+
+  @ApiProperty({
+    description: 'Reservation status',
+    enum: ReservationStatus,
+    example: 'PENDING',
+  })
+  @Expose()
+  status: ReservationStatus;
 
   @ApiProperty({
     description: 'Reservation creation timestamp',

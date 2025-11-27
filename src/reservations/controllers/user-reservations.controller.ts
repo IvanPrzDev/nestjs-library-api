@@ -1,7 +1,9 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
+  Post,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -17,10 +19,12 @@ import { plainToInstance } from 'class-transformer';
 import { Reservation } from '../entities/reservation.entity';
 import { GetUser } from 'src/auth/decorators/get-user.decorator';
 import {
+  ApiCreateReservation,
   ApiGetAllUserReservations,
   ApiGetUserReservation,
   ApiGetUserReservationsByBook,
 } from 'src/common/decorators/api-responses';
+import { CreateReservationDto } from '../dto/input';
 
 @ApiTags('user-reservations')
 @ApiBearerAuth('JWT-auth')
@@ -30,6 +34,19 @@ import {
 @Controller('reservations')
 export class UserReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
+
+  @ApiCreateReservation()
+  @Post()
+  async create(
+    @Body() createReservationDto: CreateReservationDto,
+    @GetUser('_id') userId: string,
+  ): Promise<ReservationResponseDto> {
+    const reservation = await this.reservationsService.createReservation(
+      createReservationDto,
+      userId,
+    );
+    return plainToInstance(ReservationResponseDto, reservation);
+  }
 
   @ApiGetAllUserReservations()
   @Get()

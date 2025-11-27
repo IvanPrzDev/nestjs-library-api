@@ -67,4 +67,69 @@ export class BookResponseDto {
   })
   @Expose()
   updatedAt: Date;
+
+  @ApiProperty({ description: 'Book availability', example: true })
+  @Expose()
+  available: boolean;
+
+  @ApiProperty({
+    description: 'Whether the book is fully available for reservation',
+    example: true,
+  })
+  @Expose()
+  isAvailable: boolean;
+
+  @ApiProperty({
+    description: 'Reason why book is unavailable',
+    example: 'MAINTENANCE',
+    enum: ['MAINTENANCE', 'RESERVED'],
+    nullable: true,
+  })
+  @Expose()
+  reasonUnavailable: string | null;
+
+  @ApiProperty({
+    description: 'Whether the physical book is available (not in maintenance)',
+    example: true,
+  })
+  @Expose()
+  physicallyAvailable: boolean;
+
+  @ApiProperty({
+    description: 'Periods when the book is not available',
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        startDate: { type: 'string', example: '2024-08-01T00:00:00.000Z' },
+        endDate: { type: 'string', example: '2024-08-10T00:00:00.000Z' },
+        status: {
+          type: 'string',
+          example: 'PENDING',
+          enum: ['PENDING', 'CONFIRMED'],
+        },
+      },
+    },
+  })
+  @Expose()
+  unavailablePeriods: Array<{
+    startDate: Date;
+    endDate: Date;
+    status: string;
+  }>;
+
+  @ApiProperty({
+    description: 'Next available date for reservation',
+    example: '2024-08-11T00:00:00.000Z',
+  })
+  @Expose()
+  nextAvailableDate: Date;
+
+  @ApiProperty({
+    description: 'Maintenance status of the book',
+    example: 'NONE',
+    enum: ['ACTIVE', 'NONE'],
+  })
+  @Expose()
+  maintenanceStatus: string;
 }

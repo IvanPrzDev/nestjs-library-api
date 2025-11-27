@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
+import * as QRCode from 'qrcode';
 import {
   SendWelcomeEmailDto,
   SendPasswordResetDto,
   SendEmailConfirmationDto,
+  SendReservationPendingDto,
   DefaultEmailDto,
 } from './dto';
 
@@ -81,6 +83,58 @@ export class MailService {
       to,
       subject,
       text,
+    });
+  }
+
+  async generateQRCode(data: {
+    reservationId: string;
+    bookId: string;
+    userId: string;
+  }): Promise<string> {
+    const qrData = JSON.stringify({
+      reservationId: data.reservationId,
+      bookId: data.bookId,
+      userId: data.userId,
+      timestamp: new Date().toISOString(),
+      type: 'LIBRARY_RESERVATION',
+    });
+
+    return await QRCode.toDataURL(qrData, {
+      errorCorrectionLevel: 'M',
+      margin: 1,
+      color: {
+        dark: '#000000',
+        light: '#FFFFFF',
+      },
+      width: 256,
+    });
+  }
+
+  async sendReservationPending(
+    sendReservationPendingDto: SendReservationPendingDto,
+  ): Promise<void> {
+    const {
+      email,
+      firstName,
+      bookTitle,
+      bookAuthor,
+      startDate,
+      endDate,
+      qrCode,
+    } = sendReservationPendingDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Reservation Pending - Confirm in Library',
+      template: './reservation-pending',
+      context: {
+        firstName,
+        bookTitle,
+        bookAuthor,
+        startDate,
+        endDate,
+        qrCode,
+      },
     });
   }
 }

@@ -12,6 +12,7 @@ import {
   ApiGetAllBooks,
   ApiGetBook,
 } from 'src/common/decorators/api-responses';
+import { AvailabilityService } from 'src/availability/availability.service';
 
 @ApiTags('users-books')
 @ApiBearerAuth('JWT-auth')
@@ -19,7 +20,10 @@ import {
 @Roles(UserRole.USER)
 @Controller('books')
 export class UserBooksController {
-  constructor(private readonly booksService: BooksService) {}
+  constructor(
+    private readonly booksService: BooksService,
+    private readonly availabilityService: AvailabilityService,
+  ) {}
 
   @ApiGetAllBooks()
   @Get()
@@ -31,7 +35,8 @@ export class UserBooksController {
   @ApiGetBook()
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<BookResponseDto> {
-    const book: Book = await this.booksService.findBookById(id);
-    return plainToInstance(BookResponseDto, book);
+    const bookWithAvailability =
+      await this.availabilityService.getBookAvailability(id);
+    return plainToInstance(BookResponseDto, bookWithAvailability);
   }
 }

@@ -5,21 +5,72 @@ import {
 } from '@nestjs/common';
 import { ReservationsRepository } from './reservations.repository';
 import { CreateReservationDto, UpdateReservationDto } from './dto/input';
-import { Reservation } from './entities/reservation.entity';
+import { Reservation, ReservationStatus } from './entities/reservation.entity';
 import { Types } from 'mongoose';
 import { BooksService } from 'src/books/books.service';
+import { AvailabilityService } from 'src/availability/availability.service';
+import { MailService } from 'src/mail/mail.service';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class ReservationsService {
   constructor(
     private readonly reservationsRepository: ReservationsRepository,
     private readonly booksService: BooksService,
+    private readonly availabilityService: AvailabilityService,
+    private readonly mailService: MailService,
+    private readonly usersService: UsersService,
   ) {}
 
   async createReservation(
     createReservationDto: CreateReservationDto,
+    userId: string,
   ): Promise<Reservation> {
-    return this.reservationsRepository.createReservation(createReservationDto);
+    const { bookId, startDate, endDate } = createReservationDto;
+
+    const isAvailable = await this.availabilityService.checkBookAvailability(
+      bookId,
+      new Date(startDate),
+      new Date(endDate),
+    );
+    if (!isAvailable) {
+      throw new BadRequestException(
+        'The book is not available for the selected dates.',
+      );
+    }
+
+    const reservationData = {
+      bookId,
+      userId,
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      status: ReservationStatus.PENDING,
+    };
+    const reservation =
+      await this.reservationsRepository.createReservation(reservationData);
+
+    const [book, user] = await Promise.all([
+      this.booksService.findBookById(bookId),
+      this.usersService.findOneUser(userId),
+    ]);
+
+    const qrCode = await this.mailService.generateQRCode({
+      reservationId: reservation.id,
+      bookId: reservation.bookId,
+      userId: reservation.userId,
+    });
+
+    await this.mailService.sendReservationPending({
+      email: user.email,
+      firstName: user.firstName,
+      bookTitle: book.title,
+      bookAuthor: book.author,
+      startDate: reservation.startDate.toLocaleDateString('es-ES'),
+      endDate: reservation.endDate.toLocaleDateString('es-ES'),
+      qrCode: qrCode,
+    });
+
+    return reservation;
   }
 
   findAllReservations(): Promise<Reservation[]> {

@@ -591,3 +591,31 @@ export const ApiGetUserReservationsByBook = () =>
     }),
     ApiCommonResponses(),
   );
+
+export const ApiCreateReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Create a new reservation',
+      description:
+        'Creates a new reservation for the authenticated user. The book must be available for the selected dates.',
+    }),
+    ApiCreatedResponse({
+      description: 'Reservation created successfully.',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: 'Book not available for selected dates or validation error',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: {
+            type: 'string',
+            example: 'The book is not available for the selected dates.',
+          },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
