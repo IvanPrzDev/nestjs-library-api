@@ -1,0 +1,200 @@
+<html lang='es'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>¡Devolución Completada!</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        background: linear-gradient(135deg, #4caf50, #2196f3);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 300;
+      }
+      .content {
+        padding: 40px 30px;
+        line-height: 1.8;
+        color: #333333;
+      }
+      .book-icon {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 60px;
+      }
+      .completion-box {
+        background: linear-gradient(135deg, #e8f5e8, #e3f2fd);
+        padding: 30px;
+        border-radius: 12px;
+        margin: 30px 0;
+        border: 2px solid #4caf50;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+      }
+      .thank-you-box {
+        background: #fff3e0;
+        border: 1px solid #ff9800;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 25px 0;
+        text-align: center;
+      }
+      .info-box {
+        background: #e3f2fd;
+        border: 1px solid #2196f3;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 25px 0;
+      }
+      .footer {
+        background-color: #f8f9fa;
+        padding: 30px;
+        text-align: center;
+        color: #666666;
+        border-top: 1px solid #e9ecef;
+      }
+      .step {
+        margin: 15px 0;
+        padding: 10px 0;
+        font-size: 16px;
+      }
+      .step-number {
+        background: #4caf50;
+        color: white;
+        border-radius: 50%;
+        width: 25px;
+        height: 25px;
+        display: inline-block;
+        text-align: center;
+        line-height: 25px;
+        margin-right: 10px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        <h1>¡Devolución Completada!</h1>
+        <p style='margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;'>
+          Gracias por devolver el libro a tiempo
+        </p>
+      </div>
+
+      <div class='content'>
+        <div class='book-icon'>✅📚</div>
+
+        <h2 style='color: #4caf50; text-align: center; margin-bottom: 30px;'>
+          ¡Excelente,
+          {{firstName}}!
+        </h2>
+
+        <p style='font-size: 18px; text-align: center; margin-bottom: 30px;'>
+          Has devuelto el libro exitosamente y tu
+          <strong style='color: #4caf50;'>devolución está completada</strong>.
+        </p>
+
+        <div class='completion-box'>
+          <h3 style='margin-top: 0; color: #4caf50; text-align: center;'>
+            ✅ Devolución Completada
+          </h3>
+
+          <div style='margin: 20px 0;'>
+            <strong>📖 Libro devuelto:</strong>
+            {{bookTitle}}
+          </div>
+
+          <div style='margin: 20px 0;'>
+            <strong>✍️ Autor:</strong>
+            {{bookAuthor}}
+          </div>
+
+          <div style='margin: 20px 0;'>
+            <strong>📅 Período de préstamo:</strong>
+            {{startDate}}
+            -
+            {{endDate}}
+          </div>
+
+          <div style='margin: 20px 0;'>
+            <strong>✅ Estado:</strong>
+            <span style='color: #4caf50; font-weight: bold;'>DEVOLUCIÓN
+              COMPLETADA</span>
+          </div>
+        </div>
+
+        <div class='thank-you-box'>
+          <h3 style='margin-top: 0; color: #ff9800; text-align: center;'>
+            🌟 ¡Muchas Gracias!
+          </h3>
+          <p style='margin: 15px 0; font-size: 18px;'>
+            <strong>Esperamos que hayas disfrutado tu lectura</strong>
+          </p>
+          <p style='margin: 15px 0; font-size: 16px;'>
+            Tu devolución puntual nos ayuda a mantener un buen servicio para
+            todos los usuarios
+          </p>
+        </div>
+
+        <div class='info-box'>
+          <h3 style='margin-top: 0; color: #2196f3;'>
+            📚 ¿Qué puedes hacer ahora?
+          </h3>
+
+          <div class='step'>
+            <span class='step-number'>1</span>
+            <strong>Explorar más libros</strong>
+            en nuestro catálogo disponible
+          </div>
+
+          <div class='step'>
+            <span class='step-number'>2</span>
+            <strong>Hacer una nueva reserva</strong>
+            de algún libro que te interese
+          </div>
+
+          <div class='step'>
+            <span class='step-number'>3</span>
+            <strong>Recomendar libros</strong>
+            a otros usuarios de la biblioteca
+          </div>
+
+          <div class='step'>
+            <span class='step-number'>4</span>
+            <strong>Compartir tu experiencia</strong>
+            sobre el libro que acabas de leer
+          </div>
+        </div>
+
+        <p
+          style='text-align: center; margin-top: 40px; font-size: 16px; color: #4caf50;'
+        >
+          ¡Gracias por ser parte de nuestra comunidad lectora! 📖✨
+        </p>
+      </div>
+
+      <div class='footer'>
+        <p style='margin: 0; font-size: 14px;'>
+          Sistema de Biblioteca Digital
+        </p>
+        <p style='margin: 5px 0 0 0; font-size: 12px;'>
+          Este es un mensaje automático, por favor no respondas a este correo.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

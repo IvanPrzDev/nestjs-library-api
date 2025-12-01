@@ -6,6 +6,10 @@ import {
   SendPasswordResetDto,
   SendEmailConfirmationDto,
   SendReservationPendingDto,
+  SendReservationConfirmedDto,
+  SendReservationCancelledDto,
+  SendReservationCompletedDto,
+  SendReservationCorruptedDto,
   DefaultEmailDto,
 } from './dto';
 
@@ -20,7 +24,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Welcome to Library System',
+      subject: 'Bienvenido al Sistema de Biblioteca',
       template: './welcome',
       context: {
         firstName,
@@ -36,7 +40,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Reset Your Password',
+      subject: 'Restablecer su Contraseña',
       template: './password-reset',
       context: {
         firstName,
@@ -52,7 +56,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Confirm Your Email',
+      subject: 'Confirmar su Correo Electrónico',
       template: './email-confirmation',
       context: {
         firstName,
@@ -68,7 +72,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Confirm Account Deactivation',
+      subject: 'Confirmar Desactivación de Cuenta',
       template: './account-deactivation',
       context: {
         firstName,
@@ -125,7 +129,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Reservation Pending - Confirm in Library',
+      subject: 'Reserva Pendiente - Confirmar en Biblioteca',
       template: './reservation-pending',
       context: {
         firstName,
@@ -134,6 +138,93 @@ export class MailService {
         startDate,
         endDate,
         qrCode,
+      },
+    });
+  }
+
+  async sendReservationConfirmed(
+    sendReservationConfirmedDto: SendReservationConfirmedDto,
+  ): Promise<void> {
+    const { email, firstName, bookTitle, bookAuthor, startDate, endDate } =
+      sendReservationConfirmedDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Recogida de Libro Confirmada',
+      template: './reservation-confirmed',
+      context: {
+        firstName,
+        bookTitle,
+        bookAuthor,
+        startDate,
+        endDate,
+      },
+    });
+  }
+
+  async sendReservationCancelled(
+    sendReservationCancelledDto: SendReservationCancelledDto,
+  ): Promise<void> {
+    const {
+      email,
+      firstName,
+      bookTitle,
+      bookAuthor,
+      startDate,
+      endDate,
+      reason,
+    } = sendReservationCancelledDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Reserva Cancelada',
+      template: './reservation-cancelled',
+      context: {
+        firstName,
+        bookTitle,
+        bookAuthor,
+        startDate,
+        endDate,
+        reason,
+      },
+    });
+  }
+
+  async sendReservationCompleted(
+    sendReservationCompletedDto: SendReservationCompletedDto,
+  ): Promise<void> {
+    const { email, firstName, bookTitle, bookAuthor, startDate, endDate } =
+      sendReservationCompletedDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Devolución de Libro Completada - ¡Gracias!',
+      template: './reservation-completed',
+      context: {
+        firstName,
+        bookTitle,
+        bookAuthor,
+        startDate,
+        endDate,
+      },
+    });
+  }
+
+  async sendReservationCorrupted(
+    sendReservationCorruptedDto: SendReservationCorruptedDto,
+  ): Promise<void> {
+    const { email, firstName, bookTitle, bookAuthor, endDate } =
+      sendReservationCorruptedDto;
+
+    await this.mailerService.sendMail({
+      to: email,
+      subject: 'Reserva Corrompida - Acción Requerida',
+      template: './reservation-corrupted',
+      context: {
+        firstName,
+        bookTitle,
+        bookAuthor,
+        endDate,
       },
     });
   }

@@ -8,9 +8,15 @@ import {
   UseGuards,
   UseInterceptors,
   HttpCode,
+  HttpStatus,
+  Post,
 } from '@nestjs/common';
 import { ReservationsService } from '../reservations.service';
-import { UpdateReservationDto } from '../dto/input';
+import {
+  QRDataDto,
+  UpdateReservationDto,
+  CancelReservationDto,
+} from '../dto/input';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guards';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
@@ -27,6 +33,9 @@ import {
   ApiGetReservationsByBookId,
   ApiUpdateReservation,
   ApiRemoveReservation,
+  ApiConfirmReservationByQR,
+  ApiCancelReservation,
+  ApiCompleteReservation,
 } from 'src/common/decorators/api-responses';
 
 @ApiTags('admin-reservations')
@@ -38,20 +47,53 @@ import {
 export class AdminReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
-  @Get()
+  @ApiConfirmReservationByQR()
+  @HttpCode(HttpStatus.OK)
+  @Post('confirm-qr')
+  async confirmByQR(
+    @Body() qrDataDto: QRDataDto,
+  ): Promise<ReservationResponseDto> {
+    const reservation =
+      await this.reservationsService.confirmReservationByQR(qrDataDto);
+    return plainToInstance(ReservationResponseDto, reservation);
+  }
+
+  @ApiCancelReservation()
+  @Patch(':id/cancel')
+  async cancelReservation(
+    @Param('id') id: string,
+    @Body() cancelReservationDto: CancelReservationDto,
+  ): Promise<ReservationResponseDto> {
+    const reservation = await this.reservationsService.cancelReservation(
+      id,
+      cancelReservationDto.reason,
+    );
+    return plainToInstance(ReservationResponseDto, reservation);
+  }
+
+  @ApiCompleteReservation()
+  @Patch(':id/complete')
+  async completeReservation(
+    @Param('id') id: string,
+  ): Promise<ReservationResponseDto> {
+    const reservation = await this.reservationsService.completeReservation(id);
+    return plainToInstance(ReservationResponseDto, reservation);
+  }
+
   @ApiGetAllReservations()
+  @Get()
   findAll() {
     return this.reservationsService.findAllReservations();
   }
 
-  @Get(':id')
   @ApiGetReservationById()
+  @Get(':id')
   findOne(@Param('id') id: string) {
     return this.reservationsService.findReservationById(id);
   }
 
-  @Get('user/:userId')
   @ApiGetReservationsByUserId()
+  @Get('user/:userId')
   async findByUserId(
     @Param('userId') userId: string,
   ): Promise<ReservationResponseDto[]> {
@@ -62,8 +104,8 @@ export class AdminReservationsController {
     );
   }
 
-  @Get('book/:bookId')
   @ApiGetReservationsByBookId()
+  @Get('book/:bookId')
   async findByBookId(
     @Param('bookId') bookId: string,
   ): Promise<ReservationResponseDto[]> {
@@ -74,8 +116,8 @@ export class AdminReservationsController {
     );
   }
 
-  @Patch(':id')
   @ApiUpdateReservation()
+  @Patch(':id')
   update(
     @Param('id') id: string,
     @Body() updateReservationDto: UpdateReservationDto,
@@ -83,8 +125,8 @@ export class AdminReservationsController {
     return this.reservationsService.updateReservation(id, updateReservationDto);
   }
 
-  @Delete(':id')
   @ApiRemoveReservation()
+  @Delete(':id')
   @HttpCode(204)
   remove(@Param('id') id: string) {
     return this.reservationsService.removeReservation(id);

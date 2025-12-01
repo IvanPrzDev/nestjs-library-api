@@ -619,3 +619,162 @@ export const ApiCreateReservation = () =>
     }),
     ApiCommonResponses(),
   );
+
+export const ApiConfirmReservationByQR = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Confirm reservation using QR code',
+      description:
+        'Librarian scans user QR code to confirm book pickup. Changes status from PENDING to CONFIRMED and sends pickup confirmation email.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation confirmed successfully',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'Invalid QR code, reservation not found, or reservation cannot be confirmed (wrong status)',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: {
+            type: 'string',
+            example: 'Only PENDING reservations can be confirmed.',
+          },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiCancelReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Cancel reservation',
+      description:
+        'Cancels a reservation manually. Can cancel PENDING or CONFIRMED reservations. Sends cancellation notification email to user.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation cancelled successfully',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'Invalid reservation ID, reservation cannot be cancelled, or reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: {
+            type: 'string',
+            example: 'Only PENDING or CONFIRMED reservations can be cancelled.',
+          },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+export const ApiCompleteReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Complete reservation (book returned)',
+      description:
+        'Marks a reservation as completed when user returns the book. Changes status from CONFIRMED to COMPLETED and sends thank you email.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation completed successfully',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'Invalid reservation ID or reservation cannot be completed (wrong status)',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: {
+            type: 'string',
+            example: 'Only CONFIRMED reservations can be completed.',
+          },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );
+
+export const ApiCancelUserReservation = () =>
+  applyDecorators(
+    ApiOperation({
+      summary: 'Cancel own reservation',
+      description:
+        'Allows users to cancel their own PENDING reservations. Only the owner of the reservation can cancel it.',
+    }),
+    ApiOkResponse({
+      description: 'Reservation cancelled successfully',
+      type: ReservationResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description:
+        'Invalid reservation ID or only PENDING reservations can be cancelled by users',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 400 },
+          message: {
+            type: 'string',
+            example: 'Only PENDING reservations can be cancelled by users.',
+          },
+        },
+      },
+    }),
+    ApiNotFoundResponse({
+      description: 'Reservation not found',
+      schema: {
+        ...commonErrorSchema,
+        properties: {
+          ...commonErrorSchema.properties,
+          statusCode: { type: 'number', example: 404 },
+          message: { type: 'string', example: 'Reservation not found' },
+        },
+      },
+    }),
+    ApiCommonResponses(),
+  );

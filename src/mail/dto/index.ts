@@ -3,3 +3,7 @@ export * from './send-password-reset.dto';
 export * from './send-email-confirmation.dto';
 export * from './default-email.dto';
 export * from './send-reservation-pending.dto';
+export * from './send-reservation-confirmed.dto';
+export * from './send-reservation-cancelled.dto';
+export * from './send-reservation-completed.dto';
+export * from './send-reservation-corrupted.dto';

@@ -16,6 +16,7 @@ describe('Reservations E2E - Complete functionality', () => {
   let adminToken: string;
   let userToken: string;
   let connection: Connection;
+  let mockSendMail: jest.MockedFunction<any>;
   let usersService: UsersService;
   let booksService: BooksService;
   let createdReservationId: string;
@@ -26,7 +27,11 @@ describe('Reservations E2E - Complete functionality', () => {
   let testBook2Id: string;
 
   beforeAll(async () => {
-    const { app: testApp, connection: testConnection } = await setupTestApp([
+    const {
+      app: testApp,
+      connection: testConnection,
+      mockSendMail: mockMail,
+    } = await setupTestApp([
       ReservationsModule,
       UsersModule,
       BooksModule,
@@ -34,6 +39,7 @@ describe('Reservations E2E - Complete functionality', () => {
     ]);
     app = testApp;
     connection = testConnection;
+    mockSendMail = mockMail;
     usersService = app.get<UsersService>(UsersService);
     booksService = app.get<BooksService>(BooksService);
     adminToken = await setupTestAuth(app, usersService);
@@ -101,6 +107,10 @@ describe('Reservations E2E - Complete functionality', () => {
       .insertOne(userReservationData);
     userReservationId = userReservationResult.insertedId.toString();
   }, 30000);
+
+  beforeEach(() => {
+    mockSendMail.mockClear();
+  });
 
   afterAll(async () => {
     await cleanupTest(app, connection);
@@ -454,6 +464,379 @@ describe('Reservations E2E - Complete functionality', () => {
         .get('/admin/reservations')
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.FORBIDDEN);
+    });
+  });
+
+  describe('/admin/reservations/confirm-qr (POST) - Confirm reservation with QR', () => {
+    let pendingReservationId: string;
+
+    beforeEach(async () => {
+      const pendingReservation = {
+        userId: testUserId,
+        bookId: testBookId,
+        startDate: new Date('2024-06-01'),
+        endDate: new Date('2024-06-15'),
+        status: 'PENDING',
+      };
+
+      const result = await connection
+        .collection('reservations')
+        .insertOne(pendingReservation);
+      pendingReservationId = result.insertedId.toString();
+    });
+
+    it('should confirm reservation with valid QR code', async () => {
+      const qrData = JSON.stringify({
+        reservationId: pendingReservationId,
+        bookId: testBookId,
+        userId: testUserId,
+        timestamp: new Date().toISOString(),
+        type: 'LIBRARY_RESERVATION',
+      });
+
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/admin/reservations/confirm-qr')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ qrData })
+        .expect(HttpStatus.OK);
+
+      expect(response.body.status).toBe('CONFIRMED');
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: 'Recogida de Libro Confirmada',
+          template: './reservation-confirmed',
+        }),
+      );
+    });
+
+    it('should fail with invalid QR data', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/admin/reservations/confirm-qr')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ qrData: 'invalid-qr-data' })
+        .expect(HttpStatus.BAD_REQUEST);
+    });
+
+    it('should fail when reservation is already confirmed', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(pendingReservationId) },
+          { $set: { status: 'CONFIRMED' } },
+        );
+
+      const qrData = JSON.stringify({
+        reservationId: pendingReservationId,
+        bookId: testBookId,
+        userId: testUserId,
+        timestamp: new Date().toISOString(),
+        type: 'LIBRARY_RESERVATION',
+      });
+
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/admin/reservations/confirm-qr')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ qrData })
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'Only PENDING reservations can be confirmed',
+          );
+        });
+    });
+  });
+
+  describe('/admin/reservations/:id/cancel (PATCH) - Cancel reservation', () => {
+    let cancelableReservationId: string;
+
+    beforeEach(async () => {
+      const reservation = {
+        userId: testUserId,
+        bookId: testBookId,
+        startDate: new Date('2024-07-01'),
+        endDate: new Date('2024-07-15'),
+        status: 'PENDING',
+      };
+
+      const result = await connection
+        .collection('reservations')
+        .insertOne(reservation);
+      cancelableReservationId = result.insertedId.toString();
+    });
+
+    it('should cancel PENDING reservation with reason', async () => {
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .patch(`/admin/reservations/${cancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ reason: 'Book not available' })
+        .expect(HttpStatus.OK);
+
+      expect(response.body.status).toBe('CANCELLED');
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: 'Reserva Cancelada',
+          template: './reservation-cancelled',
+          context: expect.objectContaining({
+            reason: 'Book not available',
+          }),
+        }),
+      );
+    });
+
+    it('should cancel CONFIRMED reservation', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(cancelableReservationId) },
+          { $set: { status: 'CONFIRMED' } },
+        );
+
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/reservations/${cancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ reason: 'Emergency cancellation' })
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.status).toBe('CANCELLED');
+        });
+    });
+
+    it('should fail to cancel COMPLETED reservation', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(cancelableReservationId) },
+          { $set: { status: 'COMPLETED' } },
+        );
+
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/reservations/${cancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ reason: 'Test reason' })
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'Only PENDING or CONFIRMED reservations can be cancelled',
+          );
+        });
+    });
+  });
+
+  describe('/admin/reservations/:id/complete (PATCH) - Complete reservation', () => {
+    let completableReservationId: string;
+
+    beforeEach(async () => {
+      const reservation = {
+        userId: testUserId,
+        bookId: testBookId,
+        startDate: new Date('2024-08-01'),
+        endDate: new Date('2024-08-15'),
+        status: 'CONFIRMED',
+      };
+
+      const result = await connection
+        .collection('reservations')
+        .insertOne(reservation);
+      completableReservationId = result.insertedId.toString();
+    });
+
+    it('should complete CONFIRMED reservation', async () => {
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .patch(`/admin/reservations/${completableReservationId}/complete`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.OK);
+
+      expect(response.body.status).toBe('COMPLETED');
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: 'Devolución de Libro Completada - ¡Gracias!',
+          template: './reservation-completed',
+        }),
+      );
+    });
+
+    it('should fail to complete PENDING reservation', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(completableReservationId) },
+          { $set: { status: 'PENDING' } },
+        );
+
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/reservations/${completableReservationId}/complete`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'Only CONFIRMED reservations can be completed',
+          );
+        });
+    });
+  });
+
+  describe('/reservations/:id/cancel (PATCH) - User cancel own reservation', () => {
+    let userCancelableReservationId: string;
+    let otherUserReservationId: string;
+    let otherUser: User;
+
+    beforeEach(async () => {
+      // Crear reserva del usuario actual
+      const userReservation = {
+        userId: (testUser._id as Types.ObjectId).toHexString(),
+        bookId: testBookId,
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2024-09-15'),
+        status: 'PENDING',
+      };
+
+      const result = await connection
+        .collection('reservations')
+        .insertOne(userReservation);
+      userCancelableReservationId = result.insertedId.toString();
+
+      // Crear otro usuario y su reserva
+      otherUser = await usersService.createUser({
+        email: `otheruser-${Date.now()}@test.com`,
+        password: 'password123',
+        firstName: 'Other',
+        lastName: 'User',
+      });
+
+      const otherUserReservation = {
+        userId: (otherUser._id as Types.ObjectId).toHexString(),
+        bookId: testBook2Id,
+        startDate: new Date('2024-09-01'),
+        endDate: new Date('2024-09-15'),
+        status: 'PENDING',
+      };
+
+      const otherResult = await connection
+        .collection('reservations')
+        .insertOne(otherUserReservation);
+      otherUserReservationId = otherResult.insertedId.toString();
+    });
+
+    it('should allow user to cancel own PENDING reservation', async () => {
+      mockSendMail.mockClear();
+
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .patch(`/reservations/${userCancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK);
+
+      expect(response.body.status).toBe('CANCELLED');
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: 'Reserva Cancelada',
+          template: './reservation-cancelled',
+          context: expect.objectContaining({
+            reason: 'Cancelado por el usuario.',
+          }),
+        }),
+      );
+    });
+
+    it('should fail when user tries to cancel other user reservation', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/reservations/${otherUserReservationId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.message).toContain('Reservation not found');
+        });
+    });
+
+    it('should fail when user tries to cancel CONFIRMED reservation', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(userCancelableReservationId) },
+          { $set: { status: 'CONFIRMED' } },
+        );
+
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/reservations/${userCancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'Only PENDING reservations can be cancelled by users',
+          );
+        });
+    });
+
+    it('should fail without authorization', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .patch(`/reservations/${userCancelableReservationId}/cancel`)
+        .expect(HttpStatus.UNAUTHORIZED);
+    });
+  });
+
+  describe('POST /reservations - Corrupted User Validation', () => {
+    let corruptedUser: User;
+    let corruptedUserToken: string;
+
+    beforeEach(async () => {
+      // Crear usuario con reserva corrupta
+      corruptedUser = await usersService.createUser({
+        email: `corrupted-${Date.now()}@test.com`,
+        password: 'password123',
+        firstName: 'Corrupted',
+        lastName: 'User',
+      });
+
+      const loginResponse = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/auth/login')
+        .send({
+          email: corruptedUser.email,
+          password: 'password123',
+        });
+      corruptedUserToken = loginResponse.body.accessToken;
+
+      // Crear reserva corrupta
+      const corruptedReservation = {
+        userId: (corruptedUser._id as Types.ObjectId).toHexString(),
+        bookId: testBookId,
+        startDate: new Date('2024-05-01'),
+        endDate: new Date('2024-05-15'),
+        status: 'CORRUPTED',
+      };
+
+      await connection
+        .collection('reservations')
+        .insertOne(corruptedReservation);
+    });
+
+    it('should block user with CORRUPTED reservation from creating new reservation', async () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/reservations')
+        .set('Authorization', `Bearer ${corruptedUserToken}`)
+        .send({
+          bookId: testBook2Id,
+          startDate: '2024-10-01',
+          endDate: '2024-10-15',
+        })
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'corrupted reservations that must be resolved first',
+          );
+        });
     });
   });
 });

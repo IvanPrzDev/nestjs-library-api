@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   UseGuards,
   UseInterceptors,
@@ -19,6 +20,7 @@ import { plainToInstance } from 'class-transformer';
 import { Reservation } from '../entities/reservation.entity';
 import { GetUser } from 'src/auth/decorators/get-user.decorator';
 import {
+  ApiCancelUserReservation,
   ApiCreateReservation,
   ApiGetAllUserReservations,
   ApiGetUserReservation,
@@ -43,6 +45,19 @@ export class UserReservationsController {
   ): Promise<ReservationResponseDto> {
     const reservation = await this.reservationsService.createReservation(
       createReservationDto,
+      userId,
+    );
+    return plainToInstance(ReservationResponseDto, reservation);
+  }
+
+  @ApiCancelUserReservation()
+  @Patch(':id/cancel')
+  async cancelOwnReservation(
+    @Param('id') id: string,
+    @GetUser('id') userId: string,
+  ): Promise<ReservationResponseDto> {
+    const reservation = await this.reservationsService.cancelUserReservation(
+      id,
       userId,
     );
     return plainToInstance(ReservationResponseDto, reservation);

@@ -1,0 +1,115 @@
+<html lang='es'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Reserva Corrompida</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        padding: 40px 20px;
+        text-align: center;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 300;
+      }
+      .content {
+        padding: 40px;
+        line-height: 1.6;
+        color: #333333;
+      }
+      .book-details {
+        background-color: #f8f9fa;
+        border-left: 4px solid #dc3545;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 4px;
+      }
+      .book-details h3 {
+        margin-top: 0;
+        color: #dc3545;
+      }
+      .book-details p {
+        margin: 8px 0;
+      }
+      .warning {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 20px 0;
+        font-weight: 500;
+      }
+      .footer {
+        background-color: #f8f9fa;
+        text-align: center;
+        padding: 30px;
+        border-top: 1px solid #dee2e6;
+      }
+      .footer p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <div class='header'>
+        <h1>Reserva Corrompida</h1>
+      </div>
+
+      <div class='content'>
+        <p>Estimado/a {{firstName}},</p>
+
+        <div class='warning'>
+          ⚠️
+          <strong>Su reserva ha sido marcada como corrompida debido a la
+            devolución tardía del libro.</strong>
+        </div>
+
+        <div class='book-details'>
+          <h3>Detalles del Libro:</h3>
+          <p><strong>Título:</strong> {{bookTitle}}</p>
+          <p><strong>Autor:</strong> {{bookAuthor}}</p>
+          <p><strong>Fecha de devolución:</strong> {{endDate}}</p>
+        </div>
+
+        <div class='warning'>
+          🚫
+          <strong>Importante:</strong>
+          Debido a esta corrupción, se encuentra temporalmente bloqueado para
+          realizar nuevas reservas hasta que contacte con la administración de
+          la biblioteca.
+        </div>
+
+        <p>Por favor, póngase en contacto con la biblioteca lo antes posible
+          para resolver esta situación y devolver el libro si aún no lo ha
+          hecho.</p>
+
+        <p>Atentamente,<br />
+          Sistema de Gestión de Biblioteca</p>
+      </div>
+
+      <div class='footer'>
+        <p>Este es un mensaje automático. Por favor, no responda a este correo
+          electrónico.</p>
+      </div>
+    </div>
+  </body>
+</html>

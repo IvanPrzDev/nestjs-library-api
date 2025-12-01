@@ -15,14 +15,22 @@
 
 ### 3. **RESERVATIONS MODULE** (Actualizaciones)
 
-- reservations.service.ts - Implementado flujo completo: verificación → creación → QR → email
-- reservations.module.ts - Añadidas dependencias (UsersModule, MailModule, AvailabilityService)
+- reservations.service.ts - Implementado flujo completo: verificación → creación → QR → email + transiciones de estado
+- reservations.module.ts - Añadidas dependencias (UsersModule, MailModule, AvailabilityService, ScheduleModule)
+- admin-reservations.controller.ts - Endpoints completos de admin: confirm QR, change status, get reservations
+- user-reservations.controller.ts - Endpoints de usuario: create, get own, cancel with email notifications
+- dto/input/create-reservation.dto.ts - DTO para crear reservas
+- dto/output/reservation-response.dto.ts - DTO de respuesta con datos completos
 
 ### 4. **MAIL MODULE** (Sistema de QR y emails)
 
 - send-reservation-pending.dto.ts - DTO para email de reserva pendiente
+- send-reservation-confirmed.dto.ts - DTO para email de confirmación
+- send-reservation-cancelled.dto.ts - DTO para email de cancelación
 - reservation-pending.hbs - Template con QR para confirmación en biblioteca
-- mail.service.ts - Métodos generateQRCode() y sendReservationPending()
+- reservation-confirmed.hbs - Template de confirmación exitosa
+- reservation-cancelled.hbs - Template de notificación de cancelación
+- mail.service.ts - Métodos generateQRCode(), sendReservationPending(), sendReservationConfirmed(), sendReservationCancelled()
 
 ### **Sistema de Disponibilidad**
 
@@ -37,30 +45,54 @@
 4. Generación de QR con datos: reservationId, bookId, userId, timestamp
 5. Email automático con QR
 
-### **Sistema de QR y Email**
-
-- Librería qrcode para generación de códigos QR
-- Email enviado automáticamente tras crear reserva con estado pending
-
 ## Dependencias Añadidas
 
-yarn add qrcode
+```bash
+yarn add qrcode @nestjs/schedule
 yarn add -D @types/qrcode
+```
 
 ## Flujo Completo Implementado
 
+**USUARIO:**
 Usuario crea reserva → Sistema verifica disponibilidad → Crea reserva (PENDING)
 → Genera QR → Envía email → Usuario va a biblioteca → Presenta QR
-→ [Pendiente: Bibliotecario confirma → Status CONFIRMED]
+→ Usuario puede cancelar con notificación por email
 
-## Estado Actual
+**ADMIN:**
+Bibliotecario escanea QR → Confirma reserva → Cambia status a CONFIRMED/COMPLETED
+→ Email automático de confirmación → Gestión completa de estados
 
-COMPLETADO: Creación de reservas con validación, QR y email
-PENDIENTE: Endpoints de admin para transiciones de estado (CONFIRMED/COMPLETED/CORRUPTED) y cron job? para expiración automática
+**AUTOMATIZACIÓN:**
+Cron job diario procesa reservas automáticamente:
+Falta comprobar que funcione el cronjob!
 
-## Próximos Pasos
+✅ **SISTEMA COMPLETO DE RESERVAS:**
 
-- Endpoints de admin para cambiar status a CONFIRMED/COMPLETED
-- Lógica de corrupción automática (24h timeout)
-- Cron job para reservas expiradas?
-- Emails adicionales para cada transición de estado?
+- Creación con validación de disponibilidad
+- QR automático y email de notificación
+- Transiciones de estado completas
+- Sistema de notificaciones por email en español
+- Cancelación por usuario con notificación
+- Gestión administrativa completa
+- Automatización con cron jobs
+
+**ENDPOINTS IMPLEMENTADOS:**
+
+- PATCH /reservations/:id/cancel (cancelar - usuario)
+- POST /admin/reservations/confirm-qr (confirmar QR - admin)
+- PATCH /admin/reservations/:id/status (cambiar estado - admin)
+
+**EMAILS:**
+
+- Reserva creada (PENDING) con QR
+- Reserva confirmada (CONFIRMED)
+- Reserva cancelada (CANCELLED)
+
+## Archivos de Test Implementados
+
+- test/reservations/reservations.e2e-spec.ts
+
+## Próximos Pasos - OPCIONALES
+
+- Verificar funcionamiento del cron job

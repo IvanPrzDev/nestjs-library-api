@@ -83,6 +83,26 @@ export class ReservationsRepository {
       .exec();
   }
 
+  async findExpiredPendingReservations(
+    cutoffDate: Date,
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        status: ReservationStatus.PENDING,
+        createdAt: { $lt: cutoffDate },
+      })
+      .exec();
+  }
+
+  async findOverdueReservations(): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        status: ReservationStatus.CONFIRMED,
+        endDate: { $lt: new Date() },
+      })
+      .exec();
+  }
+
   async deleteReservation(id: string): Promise<void> {
     await this.reservationModel.findByIdAndDelete(id).exec();
   }

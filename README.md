@@ -116,7 +116,7 @@ yarn test:cov     # Run tests with coverage report
 yarn test:e2e test/users.e2e-spec.ts
 yarn test:e2e test/auth.e2e-spec.ts
 yarn test:e2e test/books.e2e-spec.ts
-yarn test:e2e test/reservations.e2e-spec.ts
+yarn test:e2e test/reservations/reservations.e2e-spec.ts
 ```
 
 ## Project Structure

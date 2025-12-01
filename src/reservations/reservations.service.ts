@@ -4,13 +4,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ReservationsRepository } from './reservations.repository';
-import { CreateReservationDto, UpdateReservationDto } from './dto/input';
+import {
+  CreateReservationDto,
+  UpdateReservationDto,
+  QRDataDto,
+} from './dto/input';
 import { Reservation, ReservationStatus } from './entities/reservation.entity';
 import { Types } from 'mongoose';
 import { BooksService } from 'src/books/books.service';
 import { AvailabilityService } from 'src/availability/availability.service';
 import { MailService } from 'src/mail/mail.service';
 import { UsersService } from 'src/users/users.service';
+import { parseLibraryQRData } from 'src/common/utils/qr.utils';
 
 @Injectable()
 export class ReservationsService {
@@ -27,6 +32,16 @@ export class ReservationsService {
     userId: string,
   ): Promise<Reservation> {
     const { bookId, startDate, endDate } = createReservationDto;
+    const userReservations = await this.findReservationsByUserId(userId);
+    const hasCorruptedReservations = userReservations.some(
+      (reservation) => reservation.status === ReservationStatus.CORRUPTED,
+    );
+
+    if (hasCorruptedReservations) {
+      throw new BadRequestException(
+        'Cannot create reservations. You have corrupted reservations that must be resolved first.',
+      );
+    }
 
     const isAvailable = await this.availabilityService.checkBookAvailability(
       bookId,
@@ -153,8 +168,173 @@ export class ReservationsService {
     );
   }
 
+  async confirmReservationByQR(qrDataDto: QRDataDto): Promise<Reservation> {
+    const qrData = parseLibraryQRData(qrDataDto.qrData);
+
+    const reservation = await this.findReservationById(qrData.reservationId);
+
+    if (reservation.status !== ReservationStatus.PENDING) {
+      throw new BadRequestException(
+        `Only PENDING reservations can be confirmed.`,
+      );
+    }
+    if (
+      reservation.bookId !== qrData.bookId ||
+      reservation.userId !== qrData.userId
+    ) {
+      throw new BadRequestException('QR code data does not match reservation');
+    }
+
+    const updatedReservation =
+      await this.reservationsRepository.updateReservation(
+        qrData.reservationId,
+        { status: ReservationStatus.CONFIRMED },
+      );
+
+    const [book, user] = await Promise.all([
+      this.booksService.findBookById(reservation.bookId),
+      this.usersService.findOneUser(reservation.userId),
+    ]);
+
+    await this.mailService.sendReservationConfirmed({
+      email: user.email,
+      firstName: user.firstName,
+      bookTitle: book.title,
+      bookAuthor: book.author,
+      startDate: reservation.startDate.toLocaleDateString('es-ES'),
+      endDate: reservation.endDate.toLocaleDateString('es-ES'),
+    });
+
+    return updatedReservation;
+  }
+
+  async cancelReservation(id: string, reason?: string): Promise<Reservation> {
+    const reservation = await this.findReservationById(id);
+
+    if (
+      reservation.status !== ReservationStatus.PENDING &&
+      reservation.status !== ReservationStatus.CONFIRMED
+    ) {
+      throw new BadRequestException(
+        `Only PENDING or CONFIRMED reservations can be cancelled.`,
+      );
+    }
+
+    const updatedReservation =
+      await this.reservationsRepository.updateReservation(id, {
+        status: ReservationStatus.CANCELLED,
+      });
+
+    const [book, user] = await Promise.all([
+      this.booksService.findBookById(reservation.bookId),
+      this.usersService.findOneUser(reservation.userId),
+    ]);
+
+    await this.mailService.sendReservationCancelled({
+      email: user.email,
+      firstName: user.firstName,
+      bookTitle: book.title,
+      bookAuthor: book.author,
+      startDate: reservation.startDate.toLocaleDateString('es-ES'),
+      endDate: reservation.endDate.toLocaleDateString('es-ES'),
+      reason: reason,
+    });
+
+    return updatedReservation;
+  }
+
+  async completeReservation(id: string): Promise<Reservation> {
+    const reservation = await this.findReservationById(id);
+
+    if (reservation.status !== ReservationStatus.CONFIRMED) {
+      throw new BadRequestException(
+        `Cannot complete reservation with status: ${reservation.status}. Only CONFIRMED reservations can be completed.`,
+      );
+    }
+
+    const updatedReservation =
+      await this.reservationsRepository.updateReservation(id, {
+        status: ReservationStatus.COMPLETED,
+      });
+
+    const [book, user] = await Promise.all([
+      this.booksService.findBookById(reservation.bookId),
+      this.usersService.findOneUser(reservation.userId),
+    ]);
+
+    await this.mailService.sendReservationCompleted({
+      email: user.email,
+      firstName: user.firstName,
+      bookTitle: book.title,
+      bookAuthor: book.author,
+      startDate: reservation.startDate.toLocaleDateString('es-ES'),
+      endDate: reservation.endDate.toLocaleDateString('es-ES'),
+    });
+
+    return updatedReservation;
+  }
+
   async removeReservation(id: string): Promise<void> {
     await this.findReservationById(id);
     return this.reservationsRepository.deleteReservation(id);
+  }
+
+  async cancelExpiredPending(): Promise<void> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - 1);
+
+    const expiredReservations =
+      await this.reservationsRepository.findExpiredPendingReservations(
+        cutoffDate,
+      );
+
+    for (const reservation of expiredReservations) {
+      await this.cancelReservation(
+        reservation.id as string,
+        'Cancelación automática tras 24h de su reserva pendiente.',
+      );
+    }
+  }
+
+  async corruptOverdueConfirmed(): Promise<void> {
+    const overdueReservations =
+      await this.reservationsRepository.findOverdueReservations();
+
+    for (const reservation of overdueReservations) {
+      await this.reservationsRepository.updateReservation(
+        reservation.id as string,
+        {
+          status: ReservationStatus.CORRUPTED,
+        },
+      );
+
+      const [book, user] = await Promise.all([
+        this.booksService.findBookById(reservation.bookId),
+        this.usersService.findOneUser(reservation.userId),
+      ]);
+
+      await this.mailService.sendReservationCorrupted({
+        email: user.email,
+        firstName: user.firstName,
+        bookTitle: book.title,
+        bookAuthor: book.author,
+        endDate: reservation.endDate.toLocaleDateString('es-ES'),
+      });
+    }
+  }
+
+  async cancelUserReservation(
+    id: string,
+    userId: string,
+  ): Promise<Reservation> {
+    const reservation = await this.findReservationByIdAndUserId(id, userId);
+
+    if (reservation.status !== ReservationStatus.PENDING) {
+      throw new BadRequestException(
+        'Only PENDING reservations can be cancelled by users.',
+      );
+    }
+
+    return this.cancelReservation(id, 'Cancelado por el usuario.');
   }
 }
