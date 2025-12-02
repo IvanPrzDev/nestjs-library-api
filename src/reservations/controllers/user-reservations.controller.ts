@@ -25,6 +25,7 @@ import {
   ApiGetAllUserReservations,
   ApiGetUserReservation,
   ApiGetUserReservationsByBook,
+  ApiGetBookAvailability,
 } from 'src/common/decorators/api-responses';
 import { CreateReservationDto } from '../dto/input';
 
@@ -36,6 +37,12 @@ import { CreateReservationDto } from '../dto/input';
 @Controller('reservations')
 export class UserReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
+
+  @ApiGetBookAvailability()
+  @Get('availability/:bookId')
+  async getBookAvailability(@Param('bookId') bookId: string) {
+    return this.reservationsService.getBookUnavailableDates(bookId);
+  }
 
   @ApiCreateReservation()
   @Post()

@@ -46,6 +46,12 @@ import {
 @Controller('admin/reservations')
 export class AdminReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
+  @Get('/test-scheduler')
+  async testScheduler() {
+    await this.reservationsService.cancelExpiredPending();
+    await this.reservationsService.corruptOverdueConfirmed();
+    return { message: 'Scheduler test completed' };
+  }
 
   @ApiConfirmReservationByQR()
   @HttpCode(HttpStatus.OK)

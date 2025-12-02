@@ -12,7 +12,6 @@ import {
 import { Reservation, ReservationStatus } from './entities/reservation.entity';
 import { Types } from 'mongoose';
 import { BooksService } from 'src/books/books.service';
-import { AvailabilityService } from 'src/availability/availability.service';
 import { MailService } from 'src/mail/mail.service';
 import { UsersService } from 'src/users/users.service';
 import { parseLibraryQRData } from 'src/common/utils/qr.utils';
@@ -22,7 +21,6 @@ export class ReservationsService {
   constructor(
     private readonly reservationsRepository: ReservationsRepository,
     private readonly booksService: BooksService,
-    private readonly availabilityService: AvailabilityService,
     private readonly mailService: MailService,
     private readonly usersService: UsersService,
   ) {}
@@ -43,14 +41,10 @@ export class ReservationsService {
       );
     }
 
-    const isAvailable = await this.availabilityService.checkBookAvailability(
-      bookId,
-      new Date(startDate),
-      new Date(endDate),
-    );
-    if (!isAvailable) {
+    const book = await this.booksService.findBookById(bookId);
+    if (!book.available) {
       throw new BadRequestException(
-        'The book is not available for the selected dates.',
+        book.availabilityReason || 'Book is not available.',
       );
     }
 
@@ -64,10 +58,7 @@ export class ReservationsService {
     const reservation =
       await this.reservationsRepository.createReservation(reservationData);
 
-    const [book, user] = await Promise.all([
-      this.booksService.findBookById(bookId),
-      this.usersService.findOneUser(userId),
-    ]);
+    const user = await this.usersService.findOneUser(userId);
 
     const qrCode = await this.mailService.generateQRCode({
       reservationId: reservation.id,
@@ -308,6 +299,11 @@ export class ReservationsService {
         },
       );
 
+      await this.booksService.updateBook(reservation.bookId, {
+        available: false,
+        availabilityReason: 'Libro retenido. Pendiente de devolución.',
+      });
+
       const [book, user] = await Promise.all([
         this.booksService.findBookById(reservation.bookId),
         this.usersService.findOneUser(reservation.userId),
@@ -336,5 +332,34 @@ export class ReservationsService {
     }
 
     return this.cancelReservation(id, 'Cancelado por el usuario.');
+  }
+
+  async getBookUnavailableDates(bookId: string): Promise<
+    Array<{
+      startDate: Date;
+      endDate: Date;
+      status: string;
+    }>
+  > {
+    if (!Types.ObjectId.isValid(bookId)) {
+      throw new BadRequestException('Invalid book ID format.');
+    }
+    await this.booksService.findBookById(bookId);
+
+    const activeReservations =
+      await this.reservationsRepository.findReservationsByBookIdAndStatus(
+        bookId,
+        [ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+      );
+
+    const futureReservations = activeReservations.filter(
+      (reservation) => new Date(reservation.endDate) >= new Date(),
+    );
+
+    return futureReservations.map((reservation) => ({
+      startDate: reservation.startDate,
+      endDate: reservation.endDate,
+      status: reservation.status,
+    }));
   }
 }

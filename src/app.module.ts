@@ -7,7 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mail/mail.module';
 import { BooksModule } from './books/books.module';
 import { ReservationsModule } from './reservations/reservations.module';
-import { AvailabilityModule } from './availability/availability.module';
+import { SchedulerModule } from './scheduler/scheduler.module';
 
 @Module({
   imports: [
@@ -21,7 +21,7 @@ import { AvailabilityModule } from './availability/availability.module';
     MailModule,
     BooksModule,
     ReservationsModule,
-    AvailabilityModule,
+    SchedulerModule,
   ],
   controllers: [],
   providers: [],

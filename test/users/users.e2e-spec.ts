@@ -75,7 +75,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'emailtest@test.com',
-          subject: 'Welcome to Library System',
+          subject: 'Bienvenido al Sistema de Biblioteca',
           template: './welcome',
           context: expect.objectContaining({
             firstName: 'EmailTest',
@@ -212,7 +212,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'pepe@test.com',
-          subject: 'Confirm Account Deactivation',
+          subject: 'Confirmar Desactivación de Cuenta',
           template: './account-deactivation',
           context: expect.objectContaining({
             firstName: 'PEPE',
@@ -303,7 +303,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: registerData.email,
-          subject: 'Confirm Your Email',
+          subject: 'Confirmar su Correo Electrónico',
           template: './email-confirmation',
           context: expect.objectContaining({
             firstName: 'Test',

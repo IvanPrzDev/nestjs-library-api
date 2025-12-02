@@ -458,6 +458,61 @@ describe('Reservations E2E - Complete functionality', () => {
     });
   });
 
+  describe('/reservations/availability/:bookId (GET) - Get book availability', () => {
+    it('should get unavailable dates for book with reservations', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/reservations/availability/${testBookId}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(Array.isArray(res.body)).toBe(true);
+          if (res.body.length > 0) {
+            expect(res.body[0]).toHaveProperty('startDate');
+            expect(res.body[0]).toHaveProperty('endDate');
+            expect(res.body[0]).toHaveProperty('status');
+            expect(['PENDING', 'CONFIRMED']).toContain(res.body[0].status);
+          }
+        });
+    });
+
+    it('should return empty array for book with no reservations', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/reservations/availability/${testBook2Id}`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(Array.isArray(res.body)).toBe(true);
+          expect(res.body.length).toBe(0);
+        });
+    });
+
+    it('should fail with invalid book ID format', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/reservations/availability/invalid-id')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain('Invalid book ID format');
+        });
+    });
+
+    it('should fail with non-existent book ID', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/reservations/availability/507f1f77bcf86cd799439011')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.message).toContain('Book not found');
+        });
+    });
+
+    it('should fail without authorization', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get(`/reservations/availability/${testBookId}`)
+        .expect(HttpStatus.UNAUTHORIZED);
+    });
+  });
+
   describe('Security tests', () => {
     it('should not allow user to access admin endpoints', () => {
       return request(app.getHttpServer() as import('http').Server)
@@ -790,7 +845,6 @@ describe('Reservations E2E - Complete functionality', () => {
     let corruptedUserToken: string;
 
     beforeEach(async () => {
-      // Crear usuario con reserva corrupta
       corruptedUser = await usersService.createUser({
         email: `corrupted-${Date.now()}@test.com`,
         password: 'password123',
@@ -808,7 +862,6 @@ describe('Reservations E2E - Complete functionality', () => {
         });
       corruptedUserToken = loginResponse.body.accessToken;
 
-      // Crear reserva corrupta
       const corruptedReservation = {
         userId: (corruptedUser._id as Types.ObjectId).toHexString(),
         bookId: testBookId,

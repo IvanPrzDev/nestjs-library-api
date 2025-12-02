@@ -96,3 +96,13 @@ Falta comprobar que funcione el cronjob!
 ## Próximos Pasos - OPCIONALES
 
 - Verificar funcionamiento del cron job
+
+correciones:
+
+- entidad libro nuevo campo reasonAvailability. available true = reason vacio
+- endpoint patch admin aceptar reason
+
+- detalle de libro solo libro, no fechas de disponibilidad. si available = false, reason con el motivo
+- listar reservas, consultar a reservations a futuro para disponibilidad
+- cambiar available a false cuando corrupted
+- email, cambiar corrupted por algo mas apropiado

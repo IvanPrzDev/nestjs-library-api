@@ -62,4 +62,13 @@ export class UpdateBookDto {
   @IsOptional()
   @IsBoolean()
   available?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Reason why the book is not available (only when available is false)',
+    example: 'En reparación por páginas dañadas',
+  })
+  @IsOptional()
+  @IsString()
+  availabilityReason?: string;
 }
