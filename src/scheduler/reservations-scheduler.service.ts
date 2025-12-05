@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import { Cron } from '@nestjs/schedule';
 import { ReservationsService } from '../reservations/reservations.service';
 
 @Injectable()
@@ -8,18 +8,27 @@ export class ReservationsSchedulerService {
 
   constructor(private readonly reservationsService: ReservationsService) {}
 
-  @Cron(CronExpression.EVERY_6_HOURS)
-  async handleAutomaticReservationUpdates() {
-    this.logger.log('Starting automatic reservation updates...');
+  @Cron('*/5 * * * *')
+  async handleExpiredPendingReservations() {
+    this.logger.log('Starting expired pending reservations cleanup...');
 
     try {
       await this.reservationsService.cancelExpiredPending();
-
-      await this.reservationsService.corruptOverdueConfirmed();
-
-      this.logger.log('Automatic reservation updates completed');
+      this.logger.log('Expired pending reservations cleanup completed');
     } catch (error) {
-      this.logger.error('Error in automatic updates:', error);
+      this.logger.error('Error in expired pending cleanup:', error);
+    }
+  }
+
+  @Cron('0 6 * * *')
+  async handleOverdueConfirmedReservations() {
+    this.logger.log('Starting overdue confirmed reservations corruption...');
+
+    try {
+      await this.reservationsService.corruptOverdueConfirmed();
+      this.logger.log('Overdue confirmed reservations corruption completed');
+    } catch (error) {
+      this.logger.error('Error in overdue confirmed corruption:', error);
     }
   }
 }

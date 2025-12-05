@@ -217,7 +217,7 @@ describe('Reservations E2E - Complete functionality', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
-          expect(res.body.message).toContain('Invalid book ID format');
+          expect(res.body.message).toContain('Invalid ID format');
         });
     });
 
@@ -447,7 +447,7 @@ describe('Reservations E2E - Complete functionality', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
-          expect(res.body.message).toContain('Invalid book ID format');
+          expect(res.body.message).toContain('Invalid ID format');
         });
     });
 
@@ -492,7 +492,7 @@ describe('Reservations E2E - Complete functionality', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
-          expect(res.body.message).toContain('Invalid book ID format');
+          expect(res.body.message).toContain('Invalid ID format');
         });
     });
 
@@ -745,7 +745,6 @@ describe('Reservations E2E - Complete functionality', () => {
     let otherUser: User;
 
     beforeEach(async () => {
-      // Crear reserva del usuario actual
       const userReservation = {
         userId: (testUser._id as Types.ObjectId).toHexString(),
         bookId: testBookId,
@@ -759,7 +758,6 @@ describe('Reservations E2E - Complete functionality', () => {
         .insertOne(userReservation);
       userCancelableReservationId = result.insertedId.toString();
 
-      // Crear otro usuario y su reserva
       otherUser = await usersService.createUser({
         email: `otheruser-${Date.now()}@test.com`,
         password: 'password123',
@@ -890,6 +888,70 @@ describe('Reservations E2E - Complete functionality', () => {
             'corrupted reservations that must be resolved first',
           );
         });
+    });
+  });
+
+  describe('Reservation conflicts validation', () => {
+    beforeEach(async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/reservations')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          bookId: testBookId,
+          startDate: '2024-12-01',
+          endDate: '2024-12-15T12:00:00.000Z',
+        })
+        .expect(HttpStatus.CREATED);
+    });
+
+    it('should prevent creating overlapping reservation - same dates', async () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/reservations')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          bookId: testBookId,
+          startDate: '2024-12-01',
+          endDate: '2024-12-15T12:00:00.000Z',
+        })
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'not available for the selected dates',
+          );
+        });
+    });
+
+    it('should prevent creating overlapping reservation', async () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/reservations')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          bookId: testBookId,
+          startDate: '2024-12-15T11:59:59.000Z',
+          endDate: '2024-12-20T00:00:00.000Z',
+        })
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toContain(
+            'not available for the selected dates',
+          );
+        });
+    });
+
+    it('should allow creating non-overlapping reservation', async () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .post('/reservations')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          bookId: testBookId,
+          startDate: '2024-12-16',
+          endDate: '2024-12-30',
+        })
+        .expect(HttpStatus.CREATED);
+    });
+
+    afterEach(async () => {
+      await connection.collection('reservations').deleteMany({});
     });
   });
 });

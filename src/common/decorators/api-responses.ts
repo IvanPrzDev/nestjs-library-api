@@ -13,6 +13,7 @@ import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 import { AuthResponseDto } from '../../auth/dto/output/auth-response.dto';
 import { BookResponseDto } from '../../books/dto/output/bookResponse.dto';
 import { ReservationResponseDto } from '../../reservations/dto/output/reservationResponse.dto';
+import { UnavailableDatesResponseDto } from '../../reservations/dto/output/unavailable-dates-response.dto';
 
 const commonErrorSchema = {
   type: 'object',
@@ -788,29 +789,7 @@ export const ApiGetBookAvailability = () =>
     }),
     ApiOkResponse({
       description: 'Book availability retrieved successfully.',
-      schema: {
-        type: 'array',
-        items: {
-          type: 'object',
-          properties: {
-            startDate: {
-              type: 'string',
-              format: 'date-time',
-              example: '2025-12-25T00:00:00.000Z',
-            },
-            endDate: {
-              type: 'string',
-              format: 'date-time',
-              example: '2025-12-26T00:00:00.000Z',
-            },
-            status: {
-              type: 'string',
-              enum: ['PENDING', 'CONFIRMED'],
-              example: 'CONFIRMED',
-            },
-          },
-        },
-      },
+      type: [UnavailableDatesResponseDto],
     }),
     ApiBadRequestResponse({
       description: 'Invalid book ID format',

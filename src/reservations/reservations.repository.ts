@@ -83,6 +83,20 @@ export class ReservationsRepository {
       .exec();
   }
 
+  async findFutureReservationsByBookIdAndStatus(
+    bookId: string,
+    status: ReservationStatus[],
+    fromDate: Date,
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        bookId,
+        status: { $in: status },
+        endDate: { $gte: fromDate },
+      })
+      .exec();
+  }
+
   async findExpiredPendingReservations(
     cutoffDate: Date,
   ): Promise<Reservation[]> {

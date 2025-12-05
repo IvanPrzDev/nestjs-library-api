@@ -15,6 +15,7 @@ import { BooksService } from 'src/books/books.service';
 import { MailService } from 'src/mail/mail.service';
 import { UsersService } from 'src/users/users.service';
 import { parseLibraryQRData } from 'src/common/utils/qr.utils';
+import { UnavailableDatesResponseDto } from './dto/output/unavailable-dates-response.dto';
 
 @Injectable()
 export class ReservationsService {
@@ -45,6 +46,19 @@ export class ReservationsService {
     if (!book.available) {
       throw new BadRequestException(
         book.availabilityReason || 'Book is not available.',
+      );
+    }
+
+    const conflictingReservations =
+      await this.reservationsRepository.findConflictingReservations(
+        bookId,
+        new Date(startDate),
+        new Date(endDate),
+      );
+
+    if (conflictingReservations.length > 0) {
+      throw new BadRequestException(
+        'Book is not available for the selected dates.',
       );
     }
 
@@ -103,9 +117,6 @@ export class ReservationsService {
   }
 
   async findReservationsByBookId(bookId: string): Promise<Reservation[]> {
-    if (!Types.ObjectId.isValid(bookId)) {
-      throw new BadRequestException('Invalid book ID format.');
-    }
     await this.booksService.findBookById(bookId);
     return this.reservationsRepository.findReservationsByBookId(bookId);
   }
@@ -135,12 +146,7 @@ export class ReservationsService {
     bookId: string,
     userId: string,
   ): Promise<Reservation[]> {
-    if (!Types.ObjectId.isValid(bookId)) {
-      throw new BadRequestException('Invalid book ID format.');
-    }
-    if (!Types.ObjectId.isValid(userId)) {
-      throw new BadRequestException('Invalid user ID format.');
-    }
+    await this.usersService.findOneUser(userId);
     await this.booksService.findBookById(bookId);
     return this.reservationsRepository.findReservationsByBookIdAndUserId(
       bookId,
@@ -334,32 +340,27 @@ export class ReservationsService {
     return this.cancelReservation(id, 'Cancelado por el usuario.');
   }
 
-  async getBookUnavailableDates(bookId: string): Promise<
-    Array<{
-      startDate: Date;
-      endDate: Date;
-      status: string;
-    }>
-  > {
-    if (!Types.ObjectId.isValid(bookId)) {
-      throw new BadRequestException('Invalid book ID format.');
-    }
-    await this.booksService.findBookById(bookId);
+  async getBookUnavailableDates(
+    bookId: string,
+  ): Promise<UnavailableDatesResponseDto[]> {
+    const book = await this.booksService.findBookById(bookId);
 
-    const activeReservations =
-      await this.reservationsRepository.findReservationsByBookIdAndStatus(
+    if (!book.available) {
+      throw new BadRequestException(
+        book.availabilityReason || 'Book is not available.',
+      );
+    }
+
+    const futureReservations =
+      await this.reservationsRepository.findFutureReservationsByBookIdAndStatus(
         bookId,
         [ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+        new Date(),
       );
-
-    const futureReservations = activeReservations.filter(
-      (reservation) => new Date(reservation.endDate) >= new Date(),
-    );
 
     return futureReservations.map((reservation) => ({
       startDate: reservation.startDate,
       endDate: reservation.endDate,
-      status: reservation.status,
     }));
   }
 }

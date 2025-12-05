@@ -16,6 +16,7 @@ import { AccessInterceptor } from 'src/common/interceptors/access-control.interc
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { UserRole } from 'src/users/entities/user.entity';
 import { ReservationResponseDto } from '../dto/output/reservationResponse.dto';
+import { UnavailableDatesResponseDto } from '../dto/output/unavailable-dates-response.dto';
 import { plainToInstance } from 'class-transformer';
 import { Reservation } from '../entities/reservation.entity';
 import { GetUser } from 'src/auth/decorators/get-user.decorator';
@@ -40,8 +41,11 @@ export class UserReservationsController {
 
   @ApiGetBookAvailability()
   @Get('availability/:bookId')
-  async getBookAvailability(@Param('bookId') bookId: string) {
-    return this.reservationsService.getBookUnavailableDates(bookId);
+  async getBookAvailability(
+    @Param('bookId') bookId: string,
+  ): Promise<UnavailableDatesResponseDto[]> {
+    const data = await this.reservationsService.getBookUnavailableDates(bookId);
+    return plainToInstance(UnavailableDatesResponseDto, data);
   }
 
   @ApiCreateReservation()

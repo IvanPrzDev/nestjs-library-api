@@ -218,7 +218,7 @@ export class MailService {
 
     await this.mailerService.sendMail({
       to: email,
-      subject: 'Reserva Corrompida - Acción Requerida',
+      subject: 'Reserva Vencida - Acción Requerida',
       template: './reservation-corrupted',
       context: {
         firstName,
