@@ -6,11 +6,13 @@ import { AdminUsersController } from './controllers/admin-users.controller';
 import { UsersRepository } from './users.repository';
 import { User, UserSchema } from './entities/user.entity';
 import { MailModule } from 'src/mail/mail.module';
+import { QueueModule } from 'src/queue/queue.module';
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     MailModule,
+    QueueModule,
   ],
   controllers: [UsersController, AdminUsersController],
   providers: [UsersService, UsersRepository],

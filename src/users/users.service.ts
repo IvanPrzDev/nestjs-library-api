@@ -10,6 +10,7 @@ import { User, UserRole } from './entities/user.entity';
 import { CreateUserDto, UpdateUserDto, RegisterDto } from './dto/input';
 import { UsersRepository } from './users.repository';
 import { MailService } from 'src/mail/mail.service';
+import { QueueService } from 'src/queue/queue.service';
 import { Types } from 'mongoose';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly mailService: MailService,
+    private readonly queueService: QueueService,
   ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<User> {
@@ -32,7 +34,7 @@ export class UsersService {
 
     const user: User = await this.usersRepository.createUser(userToCreate);
 
-    await this.mailService.sendWelcomeEmail({
+    await this.queueService.addWelcomeEmail({
       email: user.email,
       firstName: user.firstName,
       password: createUserDto.password,
@@ -55,7 +57,7 @@ export class UsersService {
     const user: User = await this.usersRepository.createUser(userToCreate);
     const confirmationUrl = `${process.env.EMAIL_CONFIRMATION_URL}/${confirmationToken}`;
 
-    await this.mailService.sendEmailConfirmation({
+    await this.queueService.addEmailConfirmation({
       email: user.email,
       firstName: user.firstName,
       confirmationUrl: confirmationUrl,
@@ -149,7 +151,7 @@ export class UsersService {
     });
 
     const deactivationUrl = `${process.env.EMAIL_CONFIRMATION_URL}-deactivation/${deactivationToken}`;
-    await this.mailService.sendAccountDeactivation({
+    await this.queueService.addAccountDeactivation({
       email: user.email,
       firstName: user.firstName,
       confirmationUrl: deactivationUrl,

@@ -228,4 +228,18 @@ export class MailService {
       },
     });
   }
+
+  async sendEmailFromQueue(emailData: {
+    to: string;
+    subject: string;
+    template: string;
+    context: Record<string, any>;
+  }): Promise<void> {
+    await this.mailerService.sendMail({
+      to: emailData.to,
+      subject: emailData.subject,
+      template: emailData.template,
+      context: emailData.context,
+    });
+  }
 }
