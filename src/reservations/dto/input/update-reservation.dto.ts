@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsMongoId, IsOptional } from 'class-validator';
+import { IsDateString, IsEnum, IsMongoId, IsOptional } from 'class-validator';
+import { ReservationStatus } from 'src/reservations/entities/reservation.entity';
 
 export class UpdateReservationDto {
   @ApiPropertyOptional({
@@ -33,4 +34,13 @@ export class UpdateReservationDto {
   @IsOptional()
   @IsDateString()
   endDate?: Date;
+
+  @ApiPropertyOptional({
+    description: 'Reservation Status',
+    enum: ReservationStatus,
+    example: ReservationStatus.PENDING,
+  })
+  @IsOptional()
+  @IsEnum(ReservationStatus)
+  status?: ReservationStatus;
 }

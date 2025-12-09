@@ -55,7 +55,7 @@ describe('Auth E2E Test - Forgot Password', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'reset@example.com',
-          subject: 'Reset Your Password',
+          subject: 'Restablecer su Contraseña',
           template: './password-reset',
           context: expect.objectContaining({
             firstName: 'Reset',

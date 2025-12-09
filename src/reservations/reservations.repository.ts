@@ -1,5 +1,5 @@
 import { InjectModel } from '@nestjs/mongoose';
-import { Reservation } from './entities/reservation.entity';
+import { Reservation, ReservationStatus } from './entities/reservation.entity';
 import { Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { CreateReservationDto, UpdateReservationDto } from './dto/input';
@@ -55,6 +55,65 @@ export class ReservationsRepository {
   ): Promise<Reservation> {
     return this.reservationModel
       .findByIdAndUpdate(id, updateData, { new: true })
+      .exec();
+  }
+
+  async findConflictingReservations(
+    bookId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        bookId,
+        status: {
+          $in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+        },
+        $or: [{ startDate: { $lte: endDate }, endDate: { $gte: startDate } }],
+      })
+      .exec();
+  }
+
+  async findReservationsByBookIdAndStatus(
+    bookId: string,
+    status: ReservationStatus[],
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({ bookId, status: { $in: status } })
+      .exec();
+  }
+
+  async findFutureReservationsByBookIdAndStatus(
+    bookId: string,
+    status: ReservationStatus[],
+    fromDate: Date,
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        bookId,
+        status: { $in: status },
+        endDate: { $gte: fromDate },
+      })
+      .exec();
+  }
+
+  async findExpiredPendingReservations(
+    cutoffDate: Date,
+  ): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        status: ReservationStatus.PENDING,
+        createdAt: { $lt: cutoffDate },
+      })
+      .exec();
+  }
+
+  async findOverdueReservations(): Promise<Reservation[]> {
+    return this.reservationModel
+      .find({
+        status: ReservationStatus.CONFIRMED,
+        endDate: { $lt: new Date() },
+      })
       .exec();
   }
 

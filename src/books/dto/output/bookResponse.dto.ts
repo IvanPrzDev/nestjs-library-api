@@ -67,4 +67,17 @@ export class BookResponseDto {
   })
   @Expose()
   updatedAt: Date;
+
+  @ApiProperty({ description: 'Book availability', example: true })
+  @Expose()
+  available: boolean;
+
+  @ApiProperty({
+    description:
+      'Reason why the book is not available (only when available is false)',
+    example: 'En reparación por páginas dañadas',
+    nullable: true,
+  })
+  @Expose()
+  availabilityReason?: string;
 }

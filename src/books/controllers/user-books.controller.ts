@@ -31,7 +31,7 @@ export class UserBooksController {
   @ApiGetBook()
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<BookResponseDto> {
-    const book: Book = await this.booksService.findBookById(id);
+    const book = await this.booksService.findBookById(id);
     return plainToInstance(BookResponseDto, book);
   }
 }

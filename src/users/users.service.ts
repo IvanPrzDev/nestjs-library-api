@@ -90,6 +90,9 @@ export class UsersService {
   }
 
   async findOneUser(id: string): Promise<User> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
     const user: User = await this.usersRepository.findUserById(id);
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
@@ -102,6 +105,10 @@ export class UsersService {
   }
 
   async updateUser(id: string, updateData: UpdateUserDto): Promise<User> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
+
     if (updateData.password) {
       updateData.password = await bcrypt.hash(updateData.password, 10);
     }
@@ -112,6 +119,10 @@ export class UsersService {
   }
 
   async removeUser(id: string): Promise<User> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
+
     const user: User = await this.usersRepository.removeUser(id);
     if (!user) {
       throw new BadRequestException(`User with ID ${id} not found`);
@@ -120,6 +131,10 @@ export class UsersService {
   }
 
   async delete(id: string): Promise<void> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid user ID format.');
+    }
+
     await this.usersRepository.deleteUser(id);
   }
 
@@ -127,9 +142,6 @@ export class UsersService {
     const user: User = await this.findOneUser(userId);
     if (!user.isActive)
       throw new BadRequestException('Account is already deactivated');
-    if (!user) {
-      throw new NotFoundException(`User with ID ${user.id} not found`);
-    }
 
     const deactivationToken = crypto.randomBytes(32).toString('hex');
     await this.updateUser(userId, {

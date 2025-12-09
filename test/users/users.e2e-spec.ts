@@ -75,7 +75,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'emailtest@test.com',
-          subject: 'Welcome to Library System',
+          subject: 'Bienvenido al Sistema de Biblioteca',
           template: './welcome',
           context: expect.objectContaining({
             firstName: 'EmailTest',
@@ -212,7 +212,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'pepe@test.com',
-          subject: 'Confirm Account Deactivation',
+          subject: 'Confirmar Desactivación de Cuenta',
           template: './account-deactivation',
           context: expect.objectContaining({
             firstName: 'PEPE',
@@ -272,6 +272,79 @@ describe('Users E2E - functionality User PEPE', () => {
       });
   });
 
+  describe('Admin Users Management', () => {
+    let testUserId: string;
+
+    beforeAll(async () => {
+      const testUser = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/admin/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          email: 'testuser@admin.com',
+          password: 'testpass123',
+          firstName: 'Test',
+          lastName: 'AdminUser',
+        })
+        .expect(HttpStatus.CREATED);
+
+      testUserId = testUser.body._id;
+    });
+
+    it('should get all users as admin', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .get('/admin/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(Array.isArray(res.body)).toBe(true);
+          expect(res.body.length).toBeGreaterThan(0);
+          expect(res.body[0]).toHaveProperty('_id');
+          expect(res.body[0]).toHaveProperty('email');
+          expect(res.body[0]).toHaveProperty('firstName');
+          expect(res.body[0]).not.toHaveProperty('password');
+        });
+    });
+
+    it('should get specific user by id as admin', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/admin/users/${testUserId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body._id).toBe(testUserId);
+          expect(res.body.email).toBe('testuser@admin.com');
+          expect(res.body.firstName).toBe('Test');
+          expect(res.body.lastName).toBe('AdminUser');
+          expect(res.body).not.toHaveProperty('password');
+        });
+    });
+
+    it('should update user as admin', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/users/${testUserId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          firstName: 'UpdatedTest',
+          lastName: 'UpdatedUser',
+        })
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.firstName).toBe('UpdatedTest');
+          expect(res.body.lastName).toBe('UpdatedUser');
+          expect(res.body.email).toBe('testuser@admin.com');
+        });
+    });
+
+    it('should delete user as admin', async () => {
+      await request(app.getHttpServer() as import('http').Server)
+        .delete(`/admin/users/${testUserId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.NO_CONTENT);
+    });
+  });
+
   describe('Complete Registration Flow', () => {
     beforeEach(() => {
       mockSendMail.mockClear();
@@ -303,7 +376,7 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: registerData.email,
-          subject: 'Confirm Your Email',
+          subject: 'Confirmar su Correo Electrónico',
           template: './email-confirmation',
           context: expect.objectContaining({
             firstName: 'Test',
@@ -344,6 +417,156 @@ describe('Users E2E - functionality User PEPE', () => {
         .expect(HttpStatus.CREATED);
 
       expect(loginResponse.body.accessToken).toBeDefined();
+    });
+  });
+
+  describe('Error Cases', () => {
+    it('should fail when confirming with already used token', async () => {
+      const registerData = {
+        email: 'alreadyconfirmed@test.com',
+        password: 'password123',
+        firstName: 'Already',
+        lastName: 'Confirmed',
+      };
+
+      await request(app.getHttpServer() as import('http').Server)
+        .post('/users/register')
+        .send(registerData)
+        .expect(HttpStatus.CREATED);
+
+      const user = await usersService.findUserByEmail(registerData.email);
+      const token = user.emailConfirmationToken;
+
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/users/confirm/${token}`)
+        .expect(HttpStatus.OK);
+
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/users/confirm/${token}`)
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.message).toBe('User not found');
+        });
+    });
+
+    it('should fail with invalid user ID format in admin endpoints', async () => {
+      const invalidId = 'invalid-id-format';
+
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/admin/users/${invalidId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toBe('Invalid user ID format.');
+        });
+
+      await request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/users/${invalidId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ firstName: 'Test' })
+        .expect(HttpStatus.BAD_REQUEST);
+
+      await request(app.getHttpServer() as import('http').Server)
+        .delete(`/admin/users/${invalidId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.BAD_REQUEST);
+    });
+
+    it('should fail when trying to find non-existent user', async () => {
+      const validButNonExistentId = '507f1f77bcf86cd799439011';
+
+      await request(app.getHttpServer() as import('http').Server)
+        .get(`/admin/users/${validButNonExistentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.message).toBe(
+            `User with ID ${validButNonExistentId} not found`,
+          );
+        });
+    });
+
+    it('should fail when trying to update non-existent user', async () => {
+      const validButNonExistentId = '507f1f77bcf86cd799439012';
+
+      await request(app.getHttpServer() as import('http').Server)
+        .patch(`/admin/users/${validButNonExistentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ firstName: 'Test' })
+        .expect(HttpStatus.NOT_FOUND)
+        .expect((res) => {
+          expect(res.body.message).toBe(
+            `User with ID ${validButNonExistentId} not found`,
+          );
+        });
+    });
+
+    it('should fail when trying to delete non-existent user', async () => {
+      const validButNonExistentId = '507f1f77bcf86cd799439013';
+
+      await request(app.getHttpServer() as import('http').Server)
+        .delete(`/admin/users/${validButNonExistentId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(HttpStatus.BAD_REQUEST)
+        .expect((res) => {
+          expect(res.body.message).toBe(
+            `User with ID ${validButNonExistentId} not found`,
+          );
+        });
+    });
+
+    it('should fail deactivation request for already deactivated user', async () => {
+      const testUser = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/admin/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          email: 'inactive@test.com',
+          password: 'password123',
+          firstName: 'Inactive',
+          lastName: 'User',
+        })
+        .expect(HttpStatus.CREATED);
+
+      await usersService.updateUser(testUser.body._id as string, {
+        isActive: false,
+      });
+
+      try {
+        await usersService.requestDeactivation(testUser.body._id as string);
+        fail('Should have thrown BadRequestException');
+      } catch (error) {
+        expect(error.message).toBe('Account is already deactivated');
+      }
+    });
+
+    it('should fail deactivation confirmation for already deactivated user', async () => {
+      const testUser = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .post('/admin/users')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          email: 'alreadyinactive@test.com',
+          password: 'password123',
+          firstName: 'AlreadyInactive',
+          lastName: 'User',
+        })
+        .expect(HttpStatus.CREATED);
+
+      const testToken = 'test-deactivation-token';
+      await usersService.updateUser(testUser.body._id as string, {
+        isActive: false,
+        emailConfirmationToken: testToken,
+      });
+
+      try {
+        await usersService.confirmDeactivation(testToken);
+        fail('Should have thrown BadRequestException');
+      } catch (error) {
+        expect(error.message).toBe('Account is already deactivated');
+      }
     });
   });
 });
