@@ -12,7 +12,7 @@ import { LoginDto } from './dto/input';
 import { generateRandomPassword } from '../common/utils/password.utils';
 
 import { UsersService } from '../users/users.service';
-import { MailService } from 'src/mail/mail.service';
+import { QueueService } from 'src/queue/queue.service';
 import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly mailService: MailService,
+    private readonly queueService: QueueService,
   ) {}
 
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {
@@ -69,7 +69,7 @@ export class AuthService {
       { password: newPassword },
     );
 
-    await this.mailService.sendPasswordReset({
+    await this.queueService.addPasswordResetEmail({
       email: user.email,
       firstName: user.firstName,
       resetUrl: newPassword,

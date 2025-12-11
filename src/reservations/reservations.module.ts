@@ -9,6 +9,7 @@ import { Book, BookSchema } from 'src/books/entities/book.entity';
 import { BooksModule } from 'src/books/books.module';
 import { UsersModule } from 'src/users/users.module';
 import { MailModule } from 'src/mail/mail.module';
+import { QueueModule } from 'src/queue/queue.module';
 import { BooksRepository } from 'src/books/books.repository';
 
 @Module({
@@ -20,6 +21,7 @@ import { BooksRepository } from 'src/books/books.repository';
     BooksModule,
     UsersModule,
     MailModule,
+    QueueModule,
   ],
   controllers: [AdminReservationsController, UserReservationsController],
   providers: [ReservationsService, ReservationsRepository, BooksRepository],

@@ -1,27 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
-import type { Queue } from 'bullmq';
+import type { Queue, JobsOptions } from 'bullmq';
 import { EmailJobDto } from './dto/email-job.dto';
+import { emailQueueConfig } from '../config/queue.config';
+import {
+  SendWelcomeEmailDto,
+  SendPasswordResetDto,
+  SendEmailConfirmationDto,
+  SendReservationPendingDto,
+  SendReservationConfirmedDto,
+  SendReservationCancelledDto,
+  SendReservationCompletedDto,
+  SendReservationCorruptedDto,
+} from '../mail/dto';
 
 @Injectable()
 export class QueueService {
   constructor(@InjectQueue('email') private emailQueue: Queue) {}
 
-  private async addEmailJob(jobData: EmailJobDto) {
-    return this.emailQueue.add('send-email', jobData, {
-      attempts: 3,
-      backoff: {
-        type: 'exponential',
-        delay: 2000,
-      },
-    });
+  private getJobOptions(): JobsOptions {
+    return emailQueueConfig;
   }
 
-  async addWelcomeEmail(data: {
-    email: string;
-    firstName: string;
-    password: string;
-  }) {
+  private async addEmailJob(jobData: EmailJobDto) {
+    const options = this.getJobOptions();
+    return this.emailQueue.add('send-email', jobData, options);
+  }
+
+  async addWelcomeEmail(data: SendWelcomeEmailDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Bienvenido al Sistema de Biblioteca',
@@ -31,11 +37,7 @@ export class QueueService {
     });
   }
 
-  async addPasswordResetEmail(data: {
-    email: string;
-    firstName: string;
-    resetUrl: string;
-  }) {
+  async addPasswordResetEmail(data: SendPasswordResetDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Restablecer su Contraseña',
@@ -45,11 +47,7 @@ export class QueueService {
     });
   }
 
-  async addEmailConfirmation(data: {
-    email: string;
-    firstName: string;
-    confirmationUrl: string;
-  }) {
+  async addEmailConfirmation(data: SendEmailConfirmationDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Confirmar su Correo Electrónico',
@@ -62,11 +60,7 @@ export class QueueService {
     });
   }
 
-  async addAccountDeactivation(data: {
-    email: string;
-    firstName: string;
-    confirmationUrl: string;
-  }) {
+  async addAccountDeactivation(data: SendEmailConfirmationDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Confirmar Desactivación de Cuenta',
@@ -79,15 +73,7 @@ export class QueueService {
     });
   }
 
-  async addReservationPendingEmail(data: {
-    email: string;
-    firstName: string;
-    bookTitle: string;
-    bookAuthor: string;
-    startDate: string;
-    endDate: string;
-    qrCode: string;
-  }) {
+  async addReservationPendingEmail(data: SendReservationPendingDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Reserva Pendiente - Confirmar en Biblioteca',
@@ -97,14 +83,7 @@ export class QueueService {
     });
   }
 
-  async addReservationConfirmedEmail(data: {
-    email: string;
-    firstName: string;
-    bookTitle: string;
-    bookAuthor: string;
-    startDate: string;
-    endDate: string;
-  }) {
+  async addReservationConfirmedEmail(data: SendReservationConfirmedDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Recogida de Libro Confirmada',
@@ -114,15 +93,7 @@ export class QueueService {
     });
   }
 
-  async addReservationCancelledEmail(data: {
-    email: string;
-    firstName: string;
-    bookTitle: string;
-    bookAuthor: string;
-    startDate: string;
-    endDate: string;
-    reason: string;
-  }) {
+  async addReservationCancelledEmail(data: SendReservationCancelledDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Reserva Cancelada',
@@ -132,14 +103,7 @@ export class QueueService {
     });
   }
 
-  async addReservationCompletedEmail(data: {
-    email: string;
-    firstName: string;
-    bookTitle: string;
-    bookAuthor: string;
-    startDate: string;
-    endDate: string;
-  }) {
+  async addReservationCompletedEmail(data: SendReservationCompletedDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Devolución de Libro Completada - ¡Gracias!',
@@ -149,13 +113,7 @@ export class QueueService {
     });
   }
 
-  async addReservationCorruptedEmail(data: {
-    email: string;
-    firstName: string;
-    bookTitle: string;
-    bookAuthor: string;
-    endDate: string;
-  }) {
+  async addReservationCorruptedEmail(data: SendReservationCorruptedDto) {
     return this.addEmailJob({
       to: data.email,
       subject: 'Reserva Vencida - Acción Requerida',
