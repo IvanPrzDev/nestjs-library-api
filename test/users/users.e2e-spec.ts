@@ -2,7 +2,12 @@ import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import request from 'supertest';
 
-import { setupTestApp, cleanupTest, setupTestAuth } from '../common';
+import {
+  setupTestApp,
+  cleanupTest,
+  setupTestAuth,
+  waitForQueueToComplete,
+} from '../common';
 import { UsersService } from '../../src/users/users.service';
 import { UsersModule } from '../../src/users/users.module';
 import { AuthModule } from '../../src/auth/auth.module';
@@ -34,7 +39,8 @@ describe('Users E2E - functionality User PEPE', () => {
   }, 15000);
 
   describe('/users (POST) - Create user', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -70,6 +76,8 @@ describe('Users E2E - functionality User PEPE', () => {
           lastName: 'User',
         })
         .expect(HttpStatus.CREATED);
+
+      await waitForQueueToComplete(app);
 
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
@@ -193,7 +201,8 @@ describe('Users E2E - functionality User PEPE', () => {
     });
   });
   describe('users - User Self-Deactivation', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -208,6 +217,9 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(response.body.message).toBe(
         'Deactivation email sent successfully',
       );
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -346,7 +358,8 @@ describe('Users E2E - functionality User PEPE', () => {
   });
 
   describe('Complete Registration Flow', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -371,6 +384,8 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(registerResponse.body.lastName).toBe(registerData.lastName);
       expect(registerResponse.body.isActive).toBe(false);
       expect(registerResponse.body).not.toHaveProperty('password');
+
+      await waitForQueueToComplete(app);
 
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(

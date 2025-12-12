@@ -2,7 +2,12 @@ import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
 
-import { setupTestApp, cleanupTest, setupTestAuth } from '../common';
+import {
+  setupTestApp,
+  cleanupTest,
+  setupTestAuth,
+  waitForQueueToComplete,
+} from '../common';
 import { UsersService } from '../../src/users/users.service';
 import { BooksService } from '../../src/books/books.service';
 import { ReservationsModule } from '../../src/reservations/reservations.module';
@@ -558,6 +563,9 @@ describe('Reservations E2E - Complete functionality', () => {
         .expect(HttpStatus.OK);
 
       expect(response.body.status).toBe('CONFIRMED');
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -632,6 +640,9 @@ describe('Reservations E2E - Complete functionality', () => {
         .expect(HttpStatus.OK);
 
       expect(response.body.status).toBe('CANCELLED');
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -710,6 +721,9 @@ describe('Reservations E2E - Complete functionality', () => {
         .expect(HttpStatus.OK);
 
       expect(response.body.status).toBe('COMPLETED');
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -790,6 +804,9 @@ describe('Reservations E2E - Complete functionality', () => {
         .expect(HttpStatus.OK);
 
       expect(response.body.status).toBe('CANCELLED');
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({

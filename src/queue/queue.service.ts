@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue, JobsOptions } from 'bullmq';
 import { EmailJobDto } from './dto/email-job.dto';
-import { emailQueueConfig } from '../config/queue.config';
+import { emailQueueConfig } from './config/queue.config';
 import {
   SendWelcomeEmailDto,
   SendPasswordResetDto,

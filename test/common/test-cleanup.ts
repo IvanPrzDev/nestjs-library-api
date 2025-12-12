@@ -1,5 +1,7 @@
 import { Connection } from 'mongoose';
 import { INestApplication } from '@nestjs/common';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 export async function cleanupTest(
   app: INestApplication,
@@ -9,6 +11,19 @@ export async function cleanupTest(
     const dbName = connection.db.databaseName;
     console.log('Cleaning up test database:', dbName);
     await connection.db.dropDatabase();
+  }
+
+  try {
+    const emailQueue = app.get<Queue>(getQueueToken('email'));
+
+    await emailQueue.drain(true);
+    await emailQueue.clean(0, 1000, 'completed');
+    await emailQueue.clean(0, 1000, 'failed');
+    await emailQueue.obliterate({ force: true });
+
+    console.log('Cleaning up test queue: email (test instance)');
+  } catch (error) {
+    console.warn('Warning: Could not clean up queue:', error.message);
   }
 
   try {

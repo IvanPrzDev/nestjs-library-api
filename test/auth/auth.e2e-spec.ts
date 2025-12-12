@@ -1,6 +1,6 @@
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
-import { setupTestApp, cleanupTest } from '../common';
+import { setupTestApp, cleanupTest, waitForQueueToComplete } from '../common';
 import { UsersService } from 'src/users/users.service';
 import { UsersModule } from 'src/users/users.module';
 import { AuthModule } from 'src/auth/auth.module';
@@ -37,6 +37,7 @@ describe('Auth E2E Test - Forgot Password', () => {
         firstName: 'Reset',
         lastName: 'User',
       });
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -51,6 +52,9 @@ describe('Auth E2E Test - Forgot Password', () => {
       expect(response.body.message).toBe(
         'If that email is registered, a password reset has been sent',
       );
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({

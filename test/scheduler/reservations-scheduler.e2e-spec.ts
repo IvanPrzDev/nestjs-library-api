@@ -2,7 +2,7 @@ import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
 
-import { setupTestApp, cleanupTest } from '../common';
+import { setupTestApp, cleanupTest, waitForQueueToComplete } from '../common';
 import { UsersService } from '../../src/users/users.service';
 import { BooksService } from '../../src/books/books.service';
 import { ReservationsService } from '../../src/reservations/reservations.service';
@@ -124,6 +124,9 @@ describe('Reservations Scheduler E2E', () => {
         .findOne({ _id: new Types.ObjectId(pendingReservationId) });
 
       expect(updatedReservation.status).toBe('CANCELLED');
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -172,6 +175,8 @@ describe('Reservations Scheduler E2E', () => {
       const updatedBook = await booksService.findBookById(testBookId);
       expect(updatedBook.available).toBe(false);
       expect(updatedBook.availabilityReason).toContain('Libro retenido');
+
+      await waitForQueueToComplete(app);
 
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(

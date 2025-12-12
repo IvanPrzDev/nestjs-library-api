@@ -7,8 +7,12 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { getConnectionToken, MongooseModule } from '@nestjs/mongoose';
 import { MailerService } from '@nestjs-modules/mailer';
+import { BullModule } from '@nestjs/bullmq';
 
 import { GlobalExceptionFilter } from '../../src/common/exceptions/global-exception.filter';
+import { QueueModule } from '../../src/queue/queue.module';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 export async function setupTestApp(modules: any[] = []): Promise<{
   app: INestApplication;
@@ -26,6 +30,13 @@ export async function setupTestApp(modules: any[] = []): Promise<{
     imports: [
       ConfigModule.forRoot({ isGlobal: true }),
       MongooseModule.forRoot(TEST_DB_URI, { dbName: 'test' }),
+      BullModule.forRoot({
+        connection: {
+          host: process.env.REDIS_HOST || 'localhost',
+          port: 6380,
+        },
+      }),
+      QueueModule,
       ...modules,
     ],
   })
@@ -49,4 +60,33 @@ export async function setupTestApp(modules: any[] = []): Promise<{
   const connection = moduleFixture.get<Connection>(getConnectionToken());
 
   return { app, connection, mockSendMail };
+}
+
+export async function waitForQueueToComplete(
+  app: INestApplication,
+  maxWaitMs: number = 5000,
+): Promise<void> {
+  try {
+    const emailQueue = app.get<Queue>(getQueueToken('email'));
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < maxWaitMs) {
+      const waiting = await emailQueue.getWaiting();
+      const active = await emailQueue.getActive();
+
+      if (waiting.length === 0 && active.length === 0) {
+        return;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    throw new Error(`Queue did not complete within ${maxWaitMs}ms`);
+  } catch (error) {
+    console.warn(
+      'Could not access queue, falling back to simple delay:',
+      error.message,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
 }
