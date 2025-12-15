@@ -1,6 +1,8 @@
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 import {
   setupTestApp,
@@ -30,6 +32,23 @@ describe('Reservations E2E - Complete functionality', () => {
   let testUser: User;
   let testBookId: string;
   let testBook2Id: string;
+
+  async function getAllQueueMessages() {
+    try {
+      const emailQueue = app.get<Queue>(getQueueToken('email'));
+      const completed = await emailQueue.getCompleted();
+      return completed.map((job) => ({
+        id: job.id,
+        data: job.data,
+        returnvalue: job.returnvalue,
+        processedOn: job.processedOn,
+        finishedOn: job.finishedOn,
+      }));
+    } catch (error) {
+      console.warn('Could not access queue messages:', error.message);
+      return [];
+    }
+  }
 
   beforeAll(async () => {
     const {
@@ -118,6 +137,22 @@ describe('Reservations E2E - Complete functionality', () => {
   });
 
   afterAll(async () => {
+    const queueMessages = await getAllQueueMessages();
+
+    const confirmationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './reservation-confirmed',
+    );
+    const cancellationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './reservation-cancelled',
+    );
+    const completionMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './reservation-completed',
+    );
+
+    expect(confirmationMessages.length).toBe(1);
+    expect(cancellationMessages.length).toBe(3);
+    expect(completionMessages.length).toBe(1);
+
     await cleanupTest(app, connection);
   }, 15000);
 
@@ -791,11 +826,12 @@ describe('Reservations E2E - Complete functionality', () => {
         .collection('reservations')
         .insertOne(otherUserReservation);
       otherUserReservationId = otherResult.insertedId.toString();
+
+      await waitForQueueToComplete(app);
+      mockSendMail.mockClear();
     });
 
     it('should allow user to cancel own PENDING reservation', async () => {
-      mockSendMail.mockClear();
-
       const response = await request(
         app.getHttpServer() as import('http').Server,
       )

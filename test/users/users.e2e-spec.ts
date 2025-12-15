@@ -1,6 +1,8 @@
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import request from 'supertest';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 import {
   setupTestApp,
@@ -20,6 +22,23 @@ describe('Users E2E - functionality User PEPE', () => {
   let mockSendMail: jest.MockedFunction<any>;
   let usersService: UsersService;
 
+  async function getAllQueueMessages() {
+    try {
+      const emailQueue = app.get<Queue>(getQueueToken('email'));
+      const completed = await emailQueue.getCompleted();
+      return completed.map((job) => ({
+        id: job.id,
+        data: job.data,
+        returnvalue: job.returnvalue,
+        processedOn: job.processedOn,
+        finishedOn: job.finishedOn,
+      }));
+    } catch (error) {
+      console.warn('Could not access queue messages:', error.message);
+      return [];
+    }
+  }
+
   beforeAll(async () => {
     const {
       app: testApp,
@@ -35,6 +54,22 @@ describe('Users E2E - functionality User PEPE', () => {
   }, 30000);
 
   afterAll(async () => {
+    const queueMessages = await getAllQueueMessages();
+
+    const welcomeMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './welcome',
+    );
+    const deactivationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './account-deactivation',
+    );
+    const confirmationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './email-confirmation',
+    );
+
+    expect(welcomeMessages.length).toBe(6);
+    expect(deactivationMessages.length).toBe(1);
+    expect(confirmationMessages.length).toBe(2);
+
     await cleanupTest(app, connection);
   }, 15000);
 

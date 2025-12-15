@@ -1,6 +1,8 @@
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
 import { setupTestApp, cleanupTest, waitForQueueToComplete } from '../common';
 import { UsersService } from '../../src/users/users.service';
@@ -26,6 +28,23 @@ describe('Reservations Scheduler E2E', () => {
   let testUser: User;
   let testBookId: string;
   let testBook2Id: string;
+
+  async function getAllQueueMessages() {
+    try {
+      const emailQueue = app.get<Queue>(getQueueToken('email'));
+      const completed = await emailQueue.getCompleted();
+      return completed.map((job) => ({
+        id: job.id,
+        data: job.data,
+        returnvalue: job.returnvalue,
+        processedOn: job.processedOn,
+        finishedOn: job.finishedOn,
+      }));
+    } catch (error) {
+      console.warn('Could not access queue messages:', error.message);
+      return [];
+    }
+  }
 
   beforeAll(async () => {
     const {
@@ -88,6 +107,18 @@ describe('Reservations Scheduler E2E', () => {
   });
 
   afterAll(async () => {
+    const queueMessages = await getAllQueueMessages();
+
+    const cancellationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './reservation-cancelled',
+    );
+    const corruptionMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './reservation-corrupted',
+    );
+
+    expect(cancellationMessages.length).toBe(2);
+    expect(corruptionMessages.length).toBe(2);
+
     await cleanupTest(app, connection);
   });
 
