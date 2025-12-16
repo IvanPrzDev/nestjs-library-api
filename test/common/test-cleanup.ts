@@ -10,7 +10,20 @@ export async function cleanupTest(
   if (connection && connection.db) {
     const dbName = connection.db.databaseName;
     console.log('Cleaning up test database:', dbName);
-    await connection.db.dropDatabase();
+
+    if (
+      dbName.includes('test') ||
+      dbName.endsWith('_test') ||
+      dbName.startsWith('test_')
+    ) {
+      await connection.db.dropDatabase();
+      console.log('Test database dropped successfully:', dbName);
+    } else {
+      console.error('Database cleanup SKIPPED for safety');
+      throw new Error(
+        `Safety check failed: Cannot drop non-test database: ${dbName}`,
+      );
+    }
   }
 
   try {

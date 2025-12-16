@@ -19,7 +19,7 @@ export async function setupTestApp(modules: any[] = []): Promise<{
   connection: Connection;
   mockSendMail: jest.MockedFunction<any>;
 }> {
-  const TEST_DB_URI = process.env.MONGODB_URI;
+  const TEST_DB_URI = process.env.MONGODB_URI + 'test_library_api';
 
   const mockSendMail = jest.fn().mockResolvedValue(true);
   const mockMailerService = {
@@ -29,7 +29,7 @@ export async function setupTestApp(modules: any[] = []): Promise<{
   const moduleFixture: TestingModule = await Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({ isGlobal: true }),
-      MongooseModule.forRoot(TEST_DB_URI, { dbName: 'test' }),
+      MongooseModule.forRoot(TEST_DB_URI),
       BullModule.forRoot({
         connection: {
           host: process.env.REDIS_HOST || 'localhost',
@@ -58,6 +58,8 @@ export async function setupTestApp(modules: any[] = []): Promise<{
   await app.init();
 
   const connection = moduleFixture.get<Connection>(getConnectionToken());
+
+  console.log('Test connected to database:', connection.db.databaseName);
 
   return { app, connection, mockSendMail };
 }
