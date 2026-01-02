@@ -9,7 +9,7 @@
 **WIP**
 A REST API for library management built with NestJS. This project provides user authentication, role-based access control, complete CRUD operations for books and users, email notifications with HTML templates, and comprehensive book management features.
 
-**Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Handlebars, Nodemailer
+**Tech Stack:** NestJS, MongoDB, Mongoose, TypeScript, Docker, Handlebars, Nodemailer, Redis, BullMQ
 
 ## Features
 
@@ -29,6 +29,8 @@ A REST API for library management built with NestJS. This project provides user 
 - Automatic reservation management with scheduled jobs
 - Expired pending reservations cleanup (every 5 minutes)
 - Overdue confirmed reservations corruption (daily at 6 AM)
+- Email queue system with Redis and BullMQ for reliable delivery
+- Automatic email retries and error handling
 - HTML email templates with Handlebars
 - Comprehensive E2E test coverage
 - API documentation with Swagger
@@ -38,6 +40,7 @@ A REST API for library management built with NestJS. This project provides user 
 - Node.js v22.21.0
 - Yarn
 - Docker & Docker Compose
+- Redis (included in docker-compose)
 
 ## Installation
 
@@ -53,7 +56,7 @@ yarn install
 - Rename to .env
 - change values using recomendations
 
-3. Start MongoDB with Docker:
+3. Start MongoDB and Redis with Docker:
 
 ```bash
 docker compose up -d
@@ -129,6 +132,8 @@ yarn test:e2e test/scheduler/reservations-scheduler.e2e-spec.ts
 src/
 ├── app.module.ts         # Main application module
 ├── main.ts              # Application entry point
+├── config/              # Configuration files
+│   └── queue.config.ts  # Queue configuration with environment variables
 ├── users/               # User management module
 ├── auth/                # Authentication module
 ├── books/               # Book management module
@@ -139,6 +144,8 @@ src/
 │   └── ...             # Reservation entities, services, DTOs
 ├── scheduler/           # Automated tasks and cron jobs
 │   └── ...             # Scheduled services for reservation management
+├── queue/               # Email queue management with BullMQ
+│   └── ...             # Queue services, processors, and configuration
 ├── mail/                # Email service with HTML templates
 │   └── templates/       # Handlebars email templates
 └── common/              # Shared utilities and guards

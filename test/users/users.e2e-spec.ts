@@ -1,8 +1,15 @@
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { Connection } from 'mongoose';
 import request from 'supertest';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 
-import { setupTestApp, cleanupTest, setupTestAuth } from '../common';
+import {
+  setupTestApp,
+  cleanupTest,
+  setupTestAuth,
+  waitForQueueToComplete,
+} from '../common';
 import { UsersService } from '../../src/users/users.service';
 import { UsersModule } from '../../src/users/users.module';
 import { AuthModule } from '../../src/auth/auth.module';
@@ -14,6 +21,23 @@ describe('Users E2E - functionality User PEPE', () => {
   let connection: Connection;
   let mockSendMail: jest.MockedFunction<any>;
   let usersService: UsersService;
+
+  async function getAllQueueMessages() {
+    try {
+      const emailQueue = app.get<Queue>(getQueueToken('email'));
+      const completed = await emailQueue.getCompleted();
+      return completed.map((job) => ({
+        id: job.id,
+        data: job.data,
+        returnvalue: job.returnvalue,
+        processedOn: job.processedOn,
+        finishedOn: job.finishedOn,
+      }));
+    } catch (error) {
+      console.warn('Could not access queue messages:', error.message);
+      return [];
+    }
+  }
 
   beforeAll(async () => {
     const {
@@ -30,11 +54,28 @@ describe('Users E2E - functionality User PEPE', () => {
   }, 30000);
 
   afterAll(async () => {
+    const queueMessages = await getAllQueueMessages();
+
+    const welcomeMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './welcome',
+    );
+    const deactivationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './account-deactivation',
+    );
+    const confirmationMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './email-confirmation',
+    );
+
+    expect(welcomeMessages.length).toBe(6);
+    expect(deactivationMessages.length).toBe(1);
+    expect(confirmationMessages.length).toBe(2);
+
     await cleanupTest(app, connection);
   }, 15000);
 
   describe('/users (POST) - Create user', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -70,6 +111,8 @@ describe('Users E2E - functionality User PEPE', () => {
           lastName: 'User',
         })
         .expect(HttpStatus.CREATED);
+
+      await waitForQueueToComplete(app);
 
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
@@ -193,7 +236,8 @@ describe('Users E2E - functionality User PEPE', () => {
     });
   });
   describe('users - User Self-Deactivation', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -208,6 +252,9 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(response.body.message).toBe(
         'Deactivation email sent successfully',
       );
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -346,7 +393,8 @@ describe('Users E2E - functionality User PEPE', () => {
   });
 
   describe('Complete Registration Flow', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -371,6 +419,8 @@ describe('Users E2E - functionality User PEPE', () => {
       expect(registerResponse.body.lastName).toBe(registerData.lastName);
       expect(registerResponse.body.isActive).toBe(false);
       expect(registerResponse.body).not.toHaveProperty('password');
+
+      await waitForQueueToComplete(app);
 
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(

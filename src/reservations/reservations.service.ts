@@ -13,6 +13,7 @@ import { Reservation, ReservationStatus } from './entities/reservation.entity';
 import { Types } from 'mongoose';
 import { BooksService } from 'src/books/books.service';
 import { MailService } from 'src/mail/mail.service';
+import { QueueService } from 'src/queue/queue.service';
 import { UsersService } from 'src/users/users.service';
 import { parseLibraryQRData } from 'src/common/utils/qr.utils';
 import { UnavailableDatesResponseDto } from './dto/output/unavailable-dates-response.dto';
@@ -23,6 +24,7 @@ export class ReservationsService {
     private readonly reservationsRepository: ReservationsRepository,
     private readonly booksService: BooksService,
     private readonly mailService: MailService,
+    private readonly queueService: QueueService,
     private readonly usersService: UsersService,
   ) {}
 
@@ -80,7 +82,7 @@ export class ReservationsService {
       userId: reservation.userId,
     });
 
-    await this.mailService.sendReservationPending({
+    await this.queueService.addReservationPendingEmail({
       email: user.email,
       firstName: user.firstName,
       bookTitle: book.title,
@@ -193,7 +195,7 @@ export class ReservationsService {
       this.usersService.findOneUser(reservation.userId),
     ]);
 
-    await this.mailService.sendReservationConfirmed({
+    await this.queueService.addReservationConfirmedEmail({
       email: user.email,
       firstName: user.firstName,
       bookTitle: book.title,
@@ -227,7 +229,7 @@ export class ReservationsService {
       this.usersService.findOneUser(reservation.userId),
     ]);
 
-    await this.mailService.sendReservationCancelled({
+    await this.queueService.addReservationCancelledEmail({
       email: user.email,
       firstName: user.firstName,
       bookTitle: book.title,
@@ -259,7 +261,7 @@ export class ReservationsService {
       this.usersService.findOneUser(reservation.userId),
     ]);
 
-    await this.mailService.sendReservationCompleted({
+    await this.queueService.addReservationCompletedEmail({
       email: user.email,
       firstName: user.firstName,
       bookTitle: book.title,
@@ -315,7 +317,7 @@ export class ReservationsService {
         this.usersService.findOneUser(reservation.userId),
       ]);
 
-      await this.mailService.sendReservationCorrupted({
+      await this.queueService.addReservationCorruptedEmail({
         email: user.email,
         firstName: user.firstName,
         bookTitle: book.title,

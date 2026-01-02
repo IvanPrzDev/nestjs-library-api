@@ -8,6 +8,7 @@ import { MailModule } from './mail/mail.module';
 import { BooksModule } from './books/books.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
+import { QueueModule } from './queue/queue.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { SchedulerModule } from './scheduler/scheduler.module';
     BooksModule,
     ReservationsModule,
     SchedulerModule,
+    QueueModule,
   ],
   controllers: [],
   providers: [],

@@ -1,6 +1,8 @@
 import { HttpStatus, INestApplication } from '@nestjs/common';
 import { Connection, Types } from 'mongoose';
-import { setupTestApp, cleanupTest } from '../common';
+import { getQueueToken } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { setupTestApp, cleanupTest, waitForQueueToComplete } from '../common';
 import { UsersService } from 'src/users/users.service';
 import { UsersModule } from 'src/users/users.module';
 import { AuthModule } from 'src/auth/auth.module';
@@ -11,6 +13,23 @@ describe('Auth E2E Test - Forgot Password', () => {
   let connection: Connection;
   let usersService: UsersService;
   let mockSendMail: jest.MockedFunction<any>;
+
+  async function getAllQueueMessages() {
+    try {
+      const emailQueue = app.get<Queue>(getQueueToken('email'));
+      const completed = await emailQueue.getCompleted();
+      return completed.map((job) => ({
+        id: job.id,
+        data: job.data,
+        returnvalue: job.returnvalue,
+        processedOn: job.processedOn,
+        finishedOn: job.finishedOn,
+      }));
+    } catch (error) {
+      console.warn('Could not access queue messages:', error.message);
+      return [];
+    }
+  }
 
   beforeAll(async () => {
     const {
@@ -25,6 +44,14 @@ describe('Auth E2E Test - Forgot Password', () => {
   }, 30000);
 
   afterAll(async () => {
+    const queueMessages = await getAllQueueMessages();
+
+    const passwordResetMessages = queueMessages.filter(
+      (msg) => msg.data?.template === './password-reset',
+    );
+
+    expect(passwordResetMessages.length).toBe(1);
+
     await cleanupTest(app, connection);
   }, 15000);
 
@@ -37,6 +64,7 @@ describe('Auth E2E Test - Forgot Password', () => {
         firstName: 'Reset',
         lastName: 'User',
       });
+      await waitForQueueToComplete(app);
       mockSendMail.mockClear();
     });
 
@@ -51,6 +79,9 @@ describe('Auth E2E Test - Forgot Password', () => {
       expect(response.body.message).toBe(
         'If that email is registered, a password reset has been sent',
       );
+
+      await waitForQueueToComplete(app);
+
       expect(mockSendMail).toHaveBeenCalledTimes(1);
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
