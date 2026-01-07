@@ -1,10 +1,6 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { BooksService } from '../books.service';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { UserRole } from 'src/users/entities/user.entity';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guards';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
 import { BookResponseDto } from '../dto/output/bookResponse.dto';
 import { Book } from '../entities/book.entity';
@@ -14,13 +10,11 @@ import {
 } from 'src/common/decorators/api-responses';
 
 @ApiTags('users-books')
-@ApiBearerAuth('JWT-auth')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.USER)
 @Controller('books')
 export class UserBooksController {
   constructor(private readonly booksService: BooksService) {}
 
+  // TODO : pagination to be implemented later
   @ApiGetAllBooks()
   @Get()
   async findAll(): Promise<BookResponseDto[]> {

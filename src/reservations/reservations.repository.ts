@@ -103,7 +103,7 @@ export class ReservationsRepository {
     return this.reservationModel
       .find({
         status: ReservationStatus.PENDING,
-        createdAt: { $lt: cutoffDate },
+        startDate: { $lt: cutoffDate },
       })
       .exec();
   }

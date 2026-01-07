@@ -298,10 +298,14 @@ describe('Books E2E - User functionality', () => {
         });
     });
 
-    it('should fail without authorization', () => {
+    it('should get all books successfully without authorization (public endpoint)', () => {
       return request(app.getHttpServer() as import('http').Server)
         .get('/books')
-        .expect(HttpStatus.UNAUTHORIZED);
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(Array.isArray(res.body)).toBe(true);
+          expect(res.body.length).toBeGreaterThan(0);
+        });
     });
 
     it('should fail with user trying to access admin endpoint', () => {
@@ -348,10 +352,14 @@ describe('Books E2E - User functionality', () => {
         });
     });
 
-    it('should fail without authorization', () => {
+    it('should get book by ID successfully without authorization (public endpoint)', () => {
       return request(app.getHttpServer() as import('http').Server)
         .get(`/books/${testBookId}`)
-        .expect(HttpStatus.UNAUTHORIZED);
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body._id).toBe(testBookId);
+          expect(res.body.title).toBe('User Test Book');
+        });
     });
 
     it('should fail with user trying to access admin endpoint', () => {

@@ -57,4 +57,12 @@ export class SendReservationPendingDto {
   @IsString()
   @IsNotEmpty()
   qrCode: string;
+
+  @ApiProperty({
+    description: 'Reservation ID',
+    example: '64f1a5c123456789abcdef01',
+  })
+  @IsString()
+  @IsNotEmpty()
+  reservationId: string;
 }

@@ -128,17 +128,16 @@ describe('Reservations Scheduler E2E', () => {
     beforeEach(async () => {
       mockSendMail.mockClear();
 
-      const oldDate = new Date();
-      oldDate.setDate(oldDate.getDate() - 2);
+      const oldStartDate = new Date();
+      oldStartDate.setDate(oldStartDate.getDate() - 1);
+      oldStartDate.setHours(12, 0, 0, 0);
 
       const pendingReservation = {
         userId: testUser.id,
         bookId: testBookId,
-        startDate: new Date('2024-12-01'),
+        startDate: oldStartDate,
         endDate: new Date('2024-12-15'),
         status: 'PENDING',
-        createdAt: oldDate,
-        updatedAt: oldDate,
       };
 
       const result = await connection
@@ -147,7 +146,7 @@ describe('Reservations Scheduler E2E', () => {
       pendingReservationId = result.insertedId.toString();
     });
 
-    it('should cancel PENDING reservations 24h after creation', async () => {
+    it('should cancel PENDING reservations after startDate day ends', async () => {
       await reservationsService.cancelExpiredPending();
 
       const updatedReservation = await connection
@@ -164,7 +163,8 @@ describe('Reservations Scheduler E2E', () => {
           subject: 'Reserva Cancelada',
           template: './reservation-cancelled',
           context: expect.objectContaining({
-            reason: 'Cancelación automática tras 24h de su reserva pendiente.',
+            reason:
+              'Cancelación automática. No se recogió el libro durante el día de la reserva.',
           }),
         }),
       );
