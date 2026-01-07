@@ -90,20 +90,8 @@ export class MailService {
     });
   }
 
-  async generateQRCode(data: {
-    reservationId: string;
-    bookId: string;
-    userId: string;
-  }): Promise<string> {
-    const qrData = JSON.stringify({
-      reservationId: data.reservationId,
-      bookId: data.bookId,
-      userId: data.userId,
-      timestamp: new Date().toISOString(),
-      type: 'LIBRARY_RESERVATION',
-    });
-
-    return await QRCode.toDataURL(qrData, {
+  async generateQRCode(reservationId: string): Promise<string> {
+    return await QRCode.toDataURL(reservationId, {
       errorCorrectionLevel: 'M',
       margin: 1,
       color: {

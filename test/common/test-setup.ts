@@ -61,6 +61,28 @@ export async function setupTestApp(modules: any[] = []): Promise<{
 
   console.log('Test connected to database:', connection.db.databaseName);
 
+  if (connection && connection.db) {
+    const dbName = connection.db.databaseName;
+    if (
+      dbName.includes('test') ||
+      dbName.endsWith('_test') ||
+      dbName.startsWith('test_')
+    ) {
+      await connection.db.dropDatabase();
+      console.log('Test database cleaned before test suite');
+    }
+  }
+
+  try {
+    const emailQueue = app.get<Queue>(getQueueToken('email'));
+    await emailQueue.drain(true);
+    await emailQueue.clean(0, 1000, 'completed');
+    await emailQueue.clean(0, 1000, 'failed');
+    console.log('Test queue cleaned before test suite');
+  } catch (error) {
+    console.warn('Warning: Could not clean queue on setup:', error.message);
+  }
+
   return { app, connection, mockSendMail };
 }
 
