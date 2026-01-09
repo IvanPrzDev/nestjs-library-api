@@ -65,8 +65,8 @@ export class ReservationsService {
     }
 
     const reservationData = {
-      bookId,
       userId,
+      bookId,
       startDate: new Date(startDate),
       endDate: new Date(endDate),
       status: ReservationStatus.PENDING,
@@ -76,11 +76,9 @@ export class ReservationsService {
 
     const user = await this.usersService.findOneUser(userId);
 
-    const qrCode = await this.mailService.generateQRCode({
-      reservationId: reservation.id,
-      bookId: reservation.bookId,
-      userId: reservation.userId,
-    });
+    const qrCode = await this.mailService.generateQRCode(
+      reservation.id as string,
+    );
 
     await this.queueService.addReservationPendingEmail({
       email: user.email,
@@ -90,6 +88,7 @@ export class ReservationsService {
       startDate: reservation.startDate.toLocaleDateString('es-ES'),
       endDate: reservation.endDate.toLocaleDateString('es-ES'),
       qrCode: qrCode,
+      reservationId: reservation.id as string,
     });
 
     return reservation;
@@ -168,27 +167,20 @@ export class ReservationsService {
   }
 
   async confirmReservationByQR(qrDataDto: QRDataDto): Promise<Reservation> {
-    const qrData = parseLibraryQRData(qrDataDto.qrData);
+    const reservationId = parseLibraryQRData(qrDataDto.qrData);
 
-    const reservation = await this.findReservationById(qrData.reservationId);
+    const reservation = await this.findReservationById(reservationId);
 
     if (reservation.status !== ReservationStatus.PENDING) {
       throw new BadRequestException(
         `Only PENDING reservations can be confirmed.`,
       );
     }
-    if (
-      reservation.bookId !== qrData.bookId ||
-      reservation.userId !== qrData.userId
-    ) {
-      throw new BadRequestException('QR code data does not match reservation');
-    }
 
     const updatedReservation =
-      await this.reservationsRepository.updateReservation(
-        qrData.reservationId,
-        { status: ReservationStatus.CONFIRMED },
-      );
+      await this.reservationsRepository.updateReservation(reservationId, {
+        status: ReservationStatus.CONFIRMED,
+      });
 
     const [book, user] = await Promise.all([
       this.booksService.findBookById(reservation.bookId),
@@ -280,7 +272,7 @@ export class ReservationsService {
 
   async cancelExpiredPending(): Promise<void> {
     const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 1);
+    cutoffDate.setHours(0, 0, 0, 0);
 
     const expiredReservations =
       await this.reservationsRepository.findExpiredPendingReservations(
@@ -290,7 +282,7 @@ export class ReservationsService {
     for (const reservation of expiredReservations) {
       await this.cancelReservation(
         reservation.id as string,
-        'Cancelación automática tras 24h de su reserva pendiente.',
+        'Cancelación automática. No se recogió el libro durante el día de la reserva.',
       );
     }
   }

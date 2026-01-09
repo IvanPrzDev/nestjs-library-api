@@ -581,13 +581,7 @@ describe('Reservations E2E - Complete functionality', () => {
     });
 
     it('should confirm reservation with valid QR code', async () => {
-      const qrData = JSON.stringify({
-        reservationId: pendingReservationId,
-        bookId: testBookId,
-        userId: testUserId,
-        timestamp: new Date().toISOString(),
-        type: 'LIBRARY_RESERVATION',
-      });
+      const qrData = pendingReservationId;
 
       const response = await request(
         app.getHttpServer() as import('http').Server,
@@ -626,13 +620,7 @@ describe('Reservations E2E - Complete functionality', () => {
           { $set: { status: 'CONFIRMED' } },
         );
 
-      const qrData = JSON.stringify({
-        reservationId: pendingReservationId,
-        bookId: testBookId,
-        userId: testUserId,
-        timestamp: new Date().toISOString(),
-        type: 'LIBRARY_RESERVATION',
-      });
+      const qrData = pendingReservationId;
 
       return request(app.getHttpServer() as import('http').Server)
         .post('/admin/reservations/confirm-qr')

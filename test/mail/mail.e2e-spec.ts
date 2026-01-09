@@ -308,14 +308,10 @@ describe('Mail E2E', () => {
   });
 
   describe('QR Code', () => {
-    it('should generate QR code for reservation data', async () => {
-      const qrData = {
-        reservationId: '507f1f77bcf86cd799439011',
-        bookId: '507f1f77bcf86cd799439012',
-        userId: '507f1f77bcf86cd799439013',
-      };
+    it('should generate QR code for reservation ID', async () => {
+      const reservationId = '507f1f77bcf86cd799439011';
 
-      const qrCode = await mailService.generateQRCode(qrData);
+      const qrCode = await mailService.generateQRCode(reservationId);
 
       expect(qrCode).toMatch(/^data:image\/png;base64,/);
       expect(qrCode.length).toBeGreaterThan(100);
