@@ -150,7 +150,7 @@ describe('Reservations E2E - Complete functionality', () => {
     );
 
     expect(confirmationMessages.length).toBe(1);
-    expect(cancellationMessages.length).toBe(3);
+    expect(cancellationMessages.length).toBe(4);
     expect(completionMessages.length).toBe(1);
 
     await cleanupTest(app, connection);
@@ -853,12 +853,43 @@ describe('Reservations E2E - Complete functionality', () => {
         });
     });
 
-    it('should fail when user tries to cancel CONFIRMED reservation', async () => {
+    it('should allow user to cancel CONFIRMED reservation', async () => {
       await connection
         .collection('reservations')
         .updateOne(
           { _id: new Types.ObjectId(userCancelableReservationId) },
           { $set: { status: 'CONFIRMED' } },
+        );
+
+      const response = await request(
+        app.getHttpServer() as import('http').Server,
+      )
+        .patch(`/reservations/${userCancelableReservationId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(HttpStatus.OK);
+
+      expect(response.body.status).toBe('CANCELLED');
+
+      await waitForQueueToComplete(app);
+
+      expect(mockSendMail).toHaveBeenCalledTimes(1);
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          subject: 'Reserva Cancelada',
+          template: './reservation-cancelled',
+          context: expect.objectContaining({
+            reason: 'Cancelado por el usuario.',
+          }),
+        }),
+      );
+    });
+
+    it('should fail when user tries to cancel COMPLETED reservation', async () => {
+      await connection
+        .collection('reservations')
+        .updateOne(
+          { _id: new Types.ObjectId(userCancelableReservationId) },
+          { $set: { status: 'COMPLETED' } },
         );
 
       return request(app.getHttpServer() as import('http').Server)
@@ -867,7 +898,7 @@ describe('Reservations E2E - Complete functionality', () => {
         .expect(HttpStatus.BAD_REQUEST)
         .expect((res) => {
           expect(res.body.message).toContain(
-            'Only PENDING reservations can be cancelled by users',
+            'Only PENDING or CONFIRMED reservations can be cancelled by users',
           );
         });
     });

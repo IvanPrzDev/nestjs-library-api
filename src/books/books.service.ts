@@ -40,6 +40,17 @@ export class BooksService {
     return book;
   }
 
+  async findAllBooksPaginated(
+    page: number,
+    limit: number,
+  ): Promise<{ books: Book[]; total: number }> {
+    return this.booksRepository.findAllBooksPaginated(page, limit);
+  }
+
+  async findMostReservedBooks(limit: number = 5): Promise<Book[]> {
+    return this.booksRepository.findMostReservedBooks(limit);
+  }
+
   async updateBook(id: string, updateBookDto: UpdateBookDto): Promise<Book> {
     const book = await this.findBookById(id);
     if (updateBookDto.isbn && updateBookDto.isbn !== book.isbn) {

@@ -322,16 +322,20 @@ export class ReservationsService {
   async cancelUserReservation(
     id: string,
     userId: string,
+    reason?: string,
   ): Promise<Reservation> {
     const reservation = await this.findReservationByIdAndUserId(id, userId);
 
-    if (reservation.status !== ReservationStatus.PENDING) {
+    if (
+      reservation.status !== ReservationStatus.PENDING &&
+      reservation.status !== ReservationStatus.CONFIRMED
+    ) {
       throw new BadRequestException(
-        'Only PENDING reservations can be cancelled by users.',
+        'Only PENDING or CONFIRMED reservations can be cancelled by users.',
       );
     }
 
-    return this.cancelReservation(id, 'Cancelado por el usuario.');
+    return this.cancelReservation(id, reason || 'Cancelado por el usuario.');
   }
 
   async getBookUnavailableDates(

@@ -65,11 +65,13 @@ export class UserReservationsController {
   @Patch(':id/cancel')
   async cancelOwnReservation(
     @Param('id') id: string,
-    @GetUser('id') userId: string,
+    @GetUser('_id') userId: string,
+    @Body('reason') reason?: string,
   ): Promise<ReservationResponseDto> {
     const reservation = await this.reservationsService.cancelUserReservation(
       id,
       userId,
+      reason,
     );
     return plainToInstance(ReservationResponseDto, reservation);
   }

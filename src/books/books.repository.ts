@@ -17,6 +17,25 @@ export class BooksRepository {
     return this.bookModel.find().exec();
   }
 
+  async findAllBooksPaginated(
+    page: number,
+    limit: number,
+  ): Promise<{ books: Book[]; total: number }> {
+    const skip = (page - 1) * limit;
+
+    const [books, total] = await Promise.all([
+      this.bookModel
+        .find()
+        .skip(skip)
+        .limit(limit)
+        .sort({ createdAt: -1 })
+        .exec(),
+      this.bookModel.countDocuments().exec(),
+    ]);
+
+    return { books, total };
+  }
+
   async findBookById(id: string): Promise<Book> {
     return this.bookModel.findById(id).exec();
   }
@@ -33,5 +52,42 @@ export class BooksRepository {
 
   async deleteBook(id: string): Promise<void> {
     await this.bookModel.findByIdAndDelete(id).exec();
+  }
+
+  async findMostReservedBooks(limit: number = 5): Promise<any[]> {
+    return this.bookModel.aggregate([
+      {
+        $lookup: {
+          from: 'reservations',
+          let: { bookId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $eq: ['$bookId', { $toString: '$$bookId' }],
+                },
+              },
+            },
+          ],
+          as: 'reservations',
+        },
+      },
+      {
+        $addFields: {
+          reservationCount: { $size: '$reservations' },
+        },
+      },
+      {
+        $sort: { reservationCount: -1 },
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $project: {
+          reservations: 0,
+        },
+      },
+    ]);
   }
 }

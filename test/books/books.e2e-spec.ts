@@ -290,11 +290,21 @@ describe('Books E2E - User functionality', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
-          expect(Array.isArray(res.body)).toBe(true);
-          expect(res.body.length).toBeGreaterThan(0);
-          expect(res.body[0]).toHaveProperty('title');
-          expect(res.body[0]).toHaveProperty('author');
-          expect(res.body[0]).toHaveProperty('genre');
+          expect(res.body).toHaveProperty('data');
+          expect(res.body).toHaveProperty('meta');
+          expect(Array.isArray(res.body.data)).toBe(true);
+          expect(res.body.data.length).toBeGreaterThan(0);
+          expect(res.body.data[0]).toHaveProperty('title');
+          expect(res.body.data[0]).toHaveProperty('author');
+          expect(res.body.data[0]).toHaveProperty('genre');
+          expect(res.body.meta).toHaveProperty('total');
+          expect(res.body.meta).toHaveProperty('page');
+          expect(res.body.meta).toHaveProperty('limit');
+          expect(res.body.meta).toHaveProperty('totalPages');
+          expect(res.body.meta).toHaveProperty('hasNextPage');
+          expect(res.body.meta).toHaveProperty('hasPrevPage');
+          expect(res.body.meta.page).toBe(1);
+          expect(res.body.meta.limit).toBe(10);
         });
     });
 
@@ -303,8 +313,31 @@ describe('Books E2E - User functionality', () => {
         .get('/books')
         .expect(HttpStatus.OK)
         .expect((res) => {
-          expect(Array.isArray(res.body)).toBe(true);
-          expect(res.body.length).toBeGreaterThan(0);
+          expect(res.body).toHaveProperty('data');
+          expect(res.body).toHaveProperty('meta');
+          expect(Array.isArray(res.body.data)).toBe(true);
+          expect(res.body.data.length).toBeGreaterThan(0);
+        });
+    });
+
+    it('should get paginated books with custom params', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/books?page=1&limit=5')
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.data.length).toBeLessThanOrEqual(5);
+          expect(res.body.meta.page).toBe(1);
+          expect(res.body.meta.limit).toBe(5);
+        });
+    });
+
+    it('should handle pagination defaults', () => {
+      return request(app.getHttpServer() as import('http').Server)
+        .get('/books')
+        .expect(HttpStatus.OK)
+        .expect((res) => {
+          expect(res.body.meta.page).toBe(1);
+          expect(res.body.meta.limit).toBe(10);
         });
     });
 

@@ -8,10 +8,12 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiNoContentResponse,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { UserResponseDto } from '../../users/dto/output/userResponse.dto';
 import { AuthResponseDto } from '../../auth/dto/output/auth-response.dto';
 import { BookResponseDto } from '../../books/dto/output/bookResponse.dto';
+import { PaginatedBooksResponseDto } from '../../books/dto/output/paginated-books-response.dto';
 import { ReservationResponseDto } from '../../reservations/dto/output/reservationResponse.dto';
 import { UnavailableDatesResponseDto } from '../../reservations/dto/output/unavailable-dates-response.dto';
 
@@ -262,12 +264,26 @@ export const ApiCreateBook = () =>
 export const ApiGetAllBooks = () =>
   applyDecorators(
     ApiOperation({
-      summary: 'Get all books',
-      description: 'Retrieves a list of all books in the system.',
+      summary: 'Get all books with pagination',
+      description: 'Retrieves a paginated list of all books in the system.',
     }),
     ApiOkResponse({
-      description: 'List of all books retrieved successfully.',
-      type: [BookResponseDto],
+      description: 'Paginated list of books retrieved successfully.',
+      type: PaginatedBooksResponseDto,
+    }),
+    ApiQuery({
+      name: 'page',
+      required: false,
+      type: Number,
+      description: 'Page number (default: 1)',
+      example: 1,
+    }),
+    ApiQuery({
+      name: 'limit',
+      required: false,
+      type: Number,
+      description: 'Items per page (default: 10, max: 100)',
+      example: 10,
     }),
     ApiCommonResponses(),
   );
