@@ -22,7 +22,7 @@ export class UserBooksController {
   async findAll(
     @Query() paginationQuery: PaginationQueryDto,
   ): Promise<PaginatedBooksResponseDto> {
-    const { page = 1, limit = 10 } = paginationQuery;
+    const { page, limit } = paginationQuery;
 
     const { books, total } = await this.booksService.findAllBooksPaginated(
       page,

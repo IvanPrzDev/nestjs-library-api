@@ -10,6 +10,7 @@ import {
   UseInterceptors,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import {
   ApiCreateBook,
@@ -29,6 +30,9 @@ import { AccessInterceptor } from '../../common/interceptors/access-control.inte
 import { BookResponseDto } from '../dto/output/bookResponse.dto';
 import { plainToInstance } from 'class-transformer';
 import { Book } from '../entities/book.entity';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { PaginatedBooksResponseDto } from '../dto/output/paginated-books-response.dto';
+import { calculatePaginationMeta } from '../../common/utils/pagination.utils';
 
 @ApiTags('admin-books')
 @ApiBearerAuth('JWT-auth')
@@ -48,9 +52,20 @@ export class AdminBooksController {
 
   @ApiGetAllBooks()
   @Get()
-  async findAll(): Promise<BookResponseDto[]> {
-    const books: Book[] = await this.booksService.findAllBooks();
-    return books.map((book) => plainToInstance(BookResponseDto, book));
+  async findAll(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<PaginatedBooksResponseDto> {
+    const { page, limit } = paginationQuery;
+
+    const { books, total } = await this.booksService.findAllBooksPaginated(
+      page,
+      limit,
+    );
+
+    return {
+      data: books.map((book) => plainToInstance(BookResponseDto, book)),
+      meta: calculatePaginationMeta(total, page, limit),
+    };
   }
 
   @ApiGetBook()
