@@ -326,12 +326,9 @@ export class ReservationsService {
   ): Promise<Reservation> {
     const reservation = await this.findReservationByIdAndUserId(id, userId);
 
-    if (
-      reservation.status !== ReservationStatus.PENDING &&
-      reservation.status !== ReservationStatus.CONFIRMED
-    ) {
+    if (reservation.status !== ReservationStatus.PENDING) {
       throw new BadRequestException(
-        'Only PENDING or CONFIRMED reservations can be cancelled by users.',
+        'Only PENDING reservations can be cancelled by users.',
       );
     }
 
