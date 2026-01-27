@@ -103,10 +103,16 @@ describe('Books E2E - Admin functionality', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(HttpStatus.OK)
         .expect((res) => {
-          expect(Array.isArray(res.body)).toBe(true);
-          expect(res.body.length).toBeGreaterThan(0);
-          expect(res.body[0]).toHaveProperty('title');
-          expect(res.body[0]).toHaveProperty('author');
+          expect(res.body).toHaveProperty('data');
+          expect(res.body).toHaveProperty('meta');
+          expect(Array.isArray(res.body.data)).toBe(true);
+          expect(res.body.data.length).toBeGreaterThan(0);
+          expect(res.body.data[0]).toHaveProperty('title');
+          expect(res.body.data[0]).toHaveProperty('author');
+          expect(res.body.meta).toHaveProperty('total');
+          expect(res.body.meta).toHaveProperty('page');
+          expect(res.body.meta).toHaveProperty('limit');
+          expect(res.body.meta).toHaveProperty('totalPages');
         });
     });
 
